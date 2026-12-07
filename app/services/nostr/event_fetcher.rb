@@ -228,6 +228,19 @@ module Nostr
         .select { |event| wanted.include?(event["pubkey"]) }
     end
 
+    # The contact lists among `authors` that follow at least one of `candidates`
+    # — the web-of-trust question asked for a whole batch at once. Only lists
+    # that match come back, so a batch of spammers costs almost nothing; the
+    # newest copy per author is kept when several relays return one.
+    def fetch_contact_lists_following(candidates, authors:)
+      candidates = Array(candidates).compact.uniq
+      authors = Array(authors).compact.uniq
+      return [] if candidates.empty? || authors.empty?
+
+      events = query_all_relays({ "kinds" => [ 3 ], "authors" => authors, "#p" => candidates, "limit" => authors.size })
+      events.group_by { |event| event["pubkey"] }.values.map { |list| list.max_by { |event| event["created_at"].to_i } }
+    end
+
     def fetch_contact_lists(pubkey_hexes)
       pubkey_hexes = Array(pubkey_hexes).compact.uniq
       return {} if pubkey_hexes.empty?

@@ -12,6 +12,7 @@ en:
       unauthorized: Your session on this device has ended. Please sign in again.
       not_found: Not found.
       upgrade_required: This version of the app is too old for the server. Please update it.
+      invalid_pubkey: That is not a valid public key.
 
   billing_returns:
     show:

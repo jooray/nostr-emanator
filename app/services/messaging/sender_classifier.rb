@@ -42,6 +42,11 @@ module Messaging
 
       return Result.new(classification: "known", reason: "own_follow") if follows?(conversation.account, sender)
       return Result.new(classification: "known", reason: "sibling_follow") if any_sibling_follows?(sender)
+      # "Not spam" in Interactions is the same decision as Accept here.
+      return Result.new(classification: "known", reason: "manual") if @user.trusted_pubkeys.include?(sender.to_s.downcase)
+      # A score Interactions already computed is free, so it counts even on the
+      # cache-only (wot: false) paths.
+      return Result.new(classification: "known", reason: "wot") if Trust::WebOfTrust.vouched?(@user, sender)
       return Result.new(classification: "known", reason: "wot") if @wot && wot_vouches_for?(sender)
 
       Result.new(classification: "request", reason: "unclassified")

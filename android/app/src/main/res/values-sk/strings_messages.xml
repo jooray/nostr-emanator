@@ -136,6 +136,28 @@
     <string name="int_sign_and_publish">Podpísať a zverejniť</string>
     <string name="int_empty_title">Zatiaľ žiadne interakcie</string>
     <string name="int_empty_body">Tu sa zobrazia interakcie od ostatných, keď odpovedia na tvoje účty, citujú ich alebo ich spomenú.</string>
+    <plurals name="int_unknown_title">
+        <item quantity="one">Neznámi (%d)</item>
+        <item quantity="few">Neznámi (%d)</item>
+        <item quantity="many">Neznámi (%d)</item>
+        <item quantity="other">Neznámi (%d)</item>
+    </plurals>
+    <string name="int_unknown_help">Od ľudí, ktorých nesleduje žiadny z tvojich účtov a sleduje ich menej ako %1$d ľudí, ktorých sleduješ. Sem zvyčajne padá spam, ale aj noví ľudia.</string>
+    <string name="int_no_trusted">Zatiaľ nič od ľudí, ktorých poznáš. Interakcie od neznámych sú nižšie.</string>
+    <string name="int_likely_spam">Pravdepodobne spam</string>
+    <string name="int_checking">Overujem, kto ich sleduje…</string>
+    <string name="int_wot_none">Nesleduje ich nikto, koho sleduješ</string>
+    <plurals name="int_wot_votes">
+        <item quantity="one">Sleduje ich %d človek, ktorého sleduješ</item>
+        <item quantity="few">Sledujú ich %d ľudia, ktorých sleduješ</item>
+        <item quantity="many">Sleduje ich %d ľudí, ktorých sleduješ</item>
+        <item quantity="other">Sleduje ich %d ľudí, ktorých sleduješ</item>
+    </plurals>
+    <string name="int_signal_mass_mention">označuje veľa ľudí</string>
+    <string name="int_signal_obfuscated">pomiešané písmená</string>
+    <string name="int_signal_no_profile">bez profilu</string>
+    <string name="int_signal_link">odkaz</string>
+    <string name="int_not_spam">Nie je spam</string>
     <string name="int_loading">Načítavajú sa najnovšie interakcie…</string>
     <string name="int_none_selected_title">Nie sú vybrané žiadne účty</string>
     <string name="int_none_selected_body">Vyber vyššie účet, aby si videl jeho interakcie.</string>

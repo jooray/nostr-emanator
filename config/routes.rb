@@ -57,7 +57,10 @@ Rails.application.routes.draw do
   get "mentions", to: "mentions#index", as: :mentions
 
   # Interactions (global view across all accounts)
-  resources :interactions, only: [ :index ]
+  resources :interactions, only: [ :index ] do
+    # "Not spam": lifts an author out of the Unknown section (local allowlist).
+    post :trust, on: :collection
+  end
 
   # Messages — one private-DM inbox across every paired account.
   get "messages", to: "conversations#index", as: :messages
@@ -168,6 +171,7 @@ Rails.application.routes.draw do
       get "dashboard", to: "dashboard#show"
       get "calendar", to: "calendar#index"
       get "interactions", to: "interactions#index"
+      post "interactions/trust", to: "interactions#trust"
       get "mentions", to: "mentions#index"
 
       resources :accounts, only: %i[index show update destroy] do

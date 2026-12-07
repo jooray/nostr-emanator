@@ -80,6 +80,34 @@
           </span>
         </div>
         <p class="mt-2 text-sm text-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words"><%= render_nostr_content(interaction[:content]&.truncate(500)) %></p>
+
+        <%# Why a stranger sits in Unknown, and the way out. %>
+        <% if interaction[:trust] && interaction[:trust] != Trust::InteractionClassifier::TRUSTED %>
+          <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
+               data-controller="trust-author"
+               data-trust-author-url-value="<%= trust_interactions_path %>"
+               data-trust-author-pubkey-value="<%= interaction[:author_pubkey] %>">
+            <% if interaction[:likely_spam] %>
+              <span class="condensed font-semibold uppercase tracking-[0.14em] text-red-600 dark:text-red-400"><%= t(".trust.likely_spam") %></span>
+            <% elsif interaction[:trust] == Trust::InteractionClassifier::CHECKING %>
+              <span class="text-gray-500 dark:text-gray-400"><%= t(".trust.checking") %></span>
+            <% elsif interaction[:wot_score].to_i.zero? %>
+              <span class="text-gray-500 dark:text-gray-400"><%= t(".trust.wot_none") %></span>
+            <% else %>
+              <span class="text-gray-500 dark:text-gray-400"><%= t(".trust.wot_votes", count: interaction[:wot_score].to_i) %></span>
+            <% end %>
+            <% Array(interaction[:spam_signals]).each do |signal| %>
+              <span class="text-gray-400 dark:text-gray-500">· <%= t(".trust.signals.#{signal}") %></span>
+            <% end %>
+            <button type="button" data-action="trust-author#trust"
+                    class="condensed ml-auto cursor-pointer border border-gray-300 px-2 py-1 font-semibold uppercase tracking-[0.14em] text-gray-600 hover:border-amber-500 hover:text-amber-600 disabled:opacity-50 dark:border-[color:var(--color-rule-dark)] dark:text-gray-400 dark:hover:text-amber-400"
+                    title="<%= t(".trust.not_spam_title") %>">
+              <%= t(".trust.not_spam") %>
+            </button>
+          </div>
+        <% elsif interaction[:trust_reason] == "wot" %>
+          <p class="mt-2 text-xs text-gray-400 dark:text-gray-500"><%= t(".trust.wot_votes", count: interaction[:wot_score].to_i) %></p>
+        <% end %>
       </div>
     </div>
 

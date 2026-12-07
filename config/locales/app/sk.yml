@@ -10,6 +10,7 @@ sk:
       unauthorized: Prihlásenie na tomto zariadení skončilo. Prihlás sa znova.
       not_found: Nenašlo sa.
       upgrade_required: Táto verzia aplikácie je na server príliš stará. Aktualizuj ju.
+      invalid_pubkey: Toto nie je platný verejný kľúč.
 
   billing_returns:
     show:

@@ -154,6 +154,17 @@ class InteractionsCache
       entry # legacy shape
     end
 
+    # { pubkey => profile data } for the cached ones, in one cache round-trip.
+    def profile_data_multi(pubkeys)
+      pubkeys = Array(pubkeys).compact.uniq
+      return {} if pubkeys.empty?
+
+      keys = pubkeys.index_by { |pk| profile_key(pk) }
+      Rails.cache.read_multi(*keys.keys).each_with_object({}) do |(key, entry), out|
+        out[keys[key]] = entry.is_a?(Hash) && entry.key?(:data) ? entry[:data] : entry
+      end
+    end
+
     # ----- original posts referenced by interactions (immutable) -----
 
     def original_post_key(event_id) = "original_post_#{event_id}"

@@ -10,6 +10,7 @@ cs:
       unauthorized: Přihlášení na tomto zařízení skončilo. Přihlas se znovu.
       not_found: Nenalezeno.
       upgrade_required: Tato verze aplikace je pro server příliš stará. Aktualizuj ji.
+      invalid_pubkey: Tohle není platný veřejný klíč.
 
   billing_returns:
     show:

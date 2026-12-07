@@ -77,6 +77,27 @@ class User < ApplicationRecord
     end
   end
 
+  # Authors the user marked "Not spam" in Interactions. Local only: nothing is
+  # published, it just lifts them out of the unknown pile (and lets their DMs
+  # through) without having to follow them.
+  TRUSTED_PUBKEYS_LIMIT = 2000
+
+  def trusted_pubkeys
+    Array(settings&.dig("trusted_pubkeys"))
+  end
+
+  def trust_pubkey!(pubkey)
+    pubkey = pubkey.to_s.downcase
+    return false unless pubkey.match?(/\A[0-9a-f]{64}\z/)
+    return true if trusted_pubkeys.include?(pubkey)
+
+    list = (trusted_pubkeys + [ pubkey ]).last(TRUSTED_PUBKEYS_LIMIT)
+    update!(settings: (settings || {}).merge("trusted_pubkeys" => list))
+    # A waiting DM request from the same person moves to the inbox too.
+    ReclassifyConversationsJob.perform_later(id)
+    true
+  end
+
   def custom_relays
     settings&.dig("custom_relays") || []
   end

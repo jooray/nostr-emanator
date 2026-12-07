@@ -127,7 +127,7 @@ class AccountsRendersTest < ActionDispatch::IntegrationTest
       target_account: account, referenced_event_ids: []
     } ]
     fetcher = Object.new
-    fetcher.define_singleton_method(:fetch_for_account) { |*, **| interactions }
+    fetcher.define_singleton_method(:recent_for_account) { |*, **| interactions }
     fetcher.define_singleton_method(:enrich_with_profiles) { |*| }
     fetcher.define_singleton_method(:enrich_with_original_posts) { |*| }
     stub_new(Nostr::InteractionsFetcher, fetcher) do

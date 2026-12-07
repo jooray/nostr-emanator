@@ -21,6 +21,17 @@ class CacheRefreshDispatcher
       FetchInteractionsJob.perform_later(user.id, stream_name: stream_name)
     end
 
+    # Called after a render that showed authors still "checking". Skipped while
+    # the interactions cache is stale: the relay fetch it triggers scores the
+    # same authors itself.
+    def refresh_trust_scores(user)
+      return unless user
+      return if InteractionsCache.events_stale?(user)
+      return unless InteractionsCache.claim_inflight(:trust, "user_#{user.id}")
+
+      ScoreInteractionAuthorsJob.perform_later(user.id)
+    end
+
     def refresh_mute_lists(user)
       return unless user
       return unless InteractionsCache.claim_inflight(:mutes, "user_#{user.id}")

@@ -217,9 +217,32 @@ sk:
       reply_placeholder: Napíš svoju odpoveď...
       cancel: Zrušiť
       sign_and_publish: Podpísať a zverejniť
+      trust:
+        likely_spam: Pravdepodobne spam
+        checking: Overujem, kto ich sleduje…
+        wot_none: Nesleduje ich nikto, koho sleduješ
+        wot_votes:
+          one: Sleduje ich %{count} človek, ktorého sleduješ
+          few: Sledujú ich %{count} ľudia, ktorých sleduješ
+          many: Sleduje ich %{count} ľudí, ktorých sleduješ
+          other: Sleduje ich %{count} ľudí, ktorých sleduješ
+        signals:
+          mass_mention: označuje veľa ľudí
+          obfuscated: pomiešané písmená
+          no_profile: bez profilu
+          link: odkaz
+        not_spam: Nie je spam
+        not_spam_title: Odteraz zobrazuj tohto autora medzi interakciami. Nič sa nepublikuje.
     interactions_content:
       empty_title: Zatiaľ žiadne interakcie
       empty_body: Tu sa zobrazia interakcie od ostatných, keď odpovedia na tvoje účty, citujú ich alebo ich spomenú.
+      no_trusted: Zatiaľ nič od ľudí, ktorých poznáš. Interakcie od neznámych sú nižšie.
+      unknown_title:
+        one: Neznámi (%{count})
+        few: Neznámi (%{count})
+        many: Neznámi (%{count})
+        other: Neznámi (%{count})
+      unknown_help: Od ľudí, ktorých nesleduje žiadny z tvojich účtov a sleduje ich menej ako %{threshold} ľudí, ktorých sleduješ. Sem zvyčajne padá spam, ale aj noví ľudia.
     loading_toast:
       loading: Načítavajú sa najnovšie interakcie…
 
@@ -239,6 +262,9 @@ sk:
       published: Odpoveď zverejnená!
       signing_stalled: Podpisovanie sa zaseklo. Skús to znova.
       publishing_failed: Zverejnenie zlyhalo. Skús to znova zo stránky príspevku.
+    trust_author:
+      trusted: Presunuté medzi interakcie
+      failed: Nepodarilo sa, skús znova
     interaction_actions:
       signing: Podpisuje sa...
       failed: Zlyhalo

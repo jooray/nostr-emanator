@@ -119,6 +119,9 @@ class InteractionsViewModel(private val container: AppContainer) : ViewModel() {
     /** Authors muted in this session, hidden at once rather than after the next refresh. */
     private val _muted = MutableStateFlow<Set<String>>(emptySet())
     val muted = _muted.asStateFlow()
+    /** Authors marked "Not spam" in this session, moved up at once. */
+    private val _trusted = MutableStateFlow<Set<String>>(emptySet())
+    val trusted = _trusted.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -155,6 +158,21 @@ class InteractionsViewModel(private val container: AppContainer) : ViewModel() {
     fun mute(item: Interaction) {
         item.author.pubkeyHex?.let { pk -> _muted.update { it + pk } }
         action(item, "mute") { s, p -> s.copy(mute = p) }
+    }
+
+    /** "Not spam": a local allowlist on the server, nothing is published. */
+    fun trust(item: Interaction) {
+        val author = item.author.pubkeyHex ?: return
+        _trusted.update { it + author }
+        viewModelScope.launch {
+            try {
+                container.api.trustAuthor(author)
+                poll()
+            } catch (e: ApiException) {
+                _trusted.update { it - author }
+                card(item.eventId) { it.copy(error = e.message) }
+            }
+        }
     }
 
     private fun action(item: Interaction, type: String, set: (CardState, ActionPhase) -> CardState) {
@@ -236,6 +254,8 @@ fun InteractionsScreen(nav: NavHostController) {
     val accounts by vm.accounts.collectAsState()
     val cards by vm.cards.collectAsState()
     val muted by vm.muted.collectAsState()
+    val trustedNow by vm.trusted.collectAsState()
+    var showUnknown by rememberSaveable { mutableStateOf(false) }
     val c = LocalConsole.current
     // null = every account; filters are client-side, like the web's.
     var selected by rememberSaveable { mutableStateOf<Set<Long>?>(null) }
@@ -324,17 +344,46 @@ fun InteractionsScreen(nav: NavHostController) {
                         }
                     }
                     visible.isEmpty() -> item { EmptyState(stringResource(R.string.state_nothing_here)) }
-                    else -> items(visible, key = { it.eventId }) { item ->
-                        InteractionCard(
-                            item = item,
-                            card = cards[item.eventId] ?: CardState(),
-                            onLike = { vm.like(item) },
-                            onFollow = { vm.follow(item) },
-                            onMute = { vm.mute(item) },
-                            onReply = { text, like, follow -> vm.reply(item, text, like, follow) },
-                            onOpenPost = { id -> nav.navigate(Routes.post(id)) },
-                            onSearchMentions = vm::searchMentions,
-                        )
+                    else -> {
+                        // Strangers (nobody we follow vouches for them) wait in a
+                        // collapsed section, likely spam at its bottom — the same
+                        // split as the web.
+                        val (known, strangers) = visible.partition { it.trust.trusted || it.author.pubkeyHex in trustedNow }
+                        val unknown = strangers.sortedBy { if (it.trust.likelySpam) 1 else 0 }
+                        val cardFor: @Composable (Interaction) -> Unit = { item ->
+                            InteractionCard(
+                                item = item,
+                                card = cards[item.eventId] ?: CardState(),
+                                onLike = { vm.like(item) },
+                                onFollow = { vm.follow(item) },
+                                onMute = { vm.mute(item) },
+                                onReply = { text, like, follow -> vm.reply(item, text, like, follow) },
+                                onOpenPost = { id -> nav.navigate(Routes.post(id)) },
+                                onSearchMentions = vm::searchMentions,
+                                onTrust = { vm.trust(item) },
+                            )
+                        }
+                        items(known, key = { it.eventId }) { cardFor(it) }
+                        if (known.isEmpty()) item {
+                            Text(stringResource(R.string.int_no_trusted), style = Type.small, color = c.muted, modifier = Modifier.padding(Gutter))
+                        }
+                        if (unknown.isNotEmpty()) {
+                            item(key = "unknown_header") {
+                                Column(Modifier.fillMaxWidth().clickable { showUnknown = !showUnknown }.padding(horizontal = Gutter, vertical = 14.dp)) {
+                                    Text(
+                                        (if (showUnknown) "▾ " else "▸ ") +
+                                            pluralStringResource(R.plurals.int_unknown_title, unknown.size, unknown.size).uppercase(),
+                                        style = Type.label, color = c.text,
+                                    )
+                                    if (showUnknown) {
+                                        Text(stringResource(R.string.int_unknown_help, data.wotThreshold), style = Type.small, color = c.muted,
+                                            modifier = Modifier.padding(top = 4.dp))
+                                    }
+                                }
+                                Rule()
+                            }
+                            if (showUnknown) items(unknown, key = { it.eventId }) { cardFor(it) }
+                        }
                     }
                 }
             }
@@ -382,6 +431,7 @@ private fun InteractionCard(
     onReply: (String, Boolean, Boolean) -> Unit,
     onOpenPost: (Long) -> Unit,
     onSearchMentions: suspend (String) -> List<Mention>,
+    onTrust: () -> Unit,
 ) {
     val c = LocalConsole.current
     val context = LocalContext.current
@@ -438,6 +488,7 @@ private fun InteractionCard(
                     Text(stringResource(R.string.int_to_account, it.username ?: it.name), style = Type.small, color = c.muted)
                 }
                 RichContent(item.content, item.references, style = Type.bodyDense)
+                if (!item.trust.trusted) TrustRow(item, onTrust)
             }
         }
 
@@ -528,6 +579,36 @@ private fun InteractionCard(
             onConfirm = onMute,
             onDismiss = { confirmMute = false },
         )
+    }
+}
+
+/** Why a stranger sits in Unknown, and the way out. */
+@Composable
+private fun TrustRow(item: Interaction, onTrust: () -> Unit) {
+    val c = LocalConsole.current
+    val trust = item.trust
+    val verdict = when {
+        trust.likelySpam -> stringResource(R.string.int_likely_spam)
+        trust.level == "checking" -> stringResource(R.string.int_checking)
+        (trust.wotScore ?: 0) == 0 -> stringResource(R.string.int_wot_none)
+        else -> pluralStringResource(R.plurals.int_wot_votes, trust.wotScore!!, trust.wotScore)
+    }
+    val signals = trust.spamSignals.mapNotNull { signal ->
+        when (signal) {
+            "mass_mention" -> R.string.int_signal_mass_mention
+            "obfuscated" -> R.string.int_signal_obfuscated
+            "no_profile" -> R.string.int_signal_no_profile
+            "link" -> R.string.int_signal_link
+            else -> null
+        }
+    }.map { stringResource(it) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            (listOf(verdict) + signals).joinToString(" · "),
+            style = Type.small, color = if (trust.likelySpam) c.redText else c.muted,
+            modifier = Modifier.weight(1f),
+        )
+        SlugButton(stringResource(R.string.int_not_spam), onTrust)
     }
 }
 

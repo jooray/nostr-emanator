@@ -38,6 +38,18 @@ class FetchInteractionsJob < ApplicationJob
     interactions = fetcher.render_from_cached_events(raw_events, accounts, user, blocking: true)
     broadcast(stream_name, interactions)
     clear_loading_toast(stream_name)
+
+    # Web-of-trust scores for new strangers, after the page already has the
+    # list: a first run may take several relay round-trips. One query per batch
+    # of authors, cached afterwards, so later refreshes rarely ask at all.
+    # The trust slot keeps a page load from starting the same lookup in parallel.
+    InteractionsCache.claim_inflight(:trust, "user_#{user.id}")
+    begin
+      scored = Trust::WebOfTrust.new(user).score!(Nostr::InteractionsFetcher.unscored_authors(raw_events, user))
+    ensure
+      InteractionsCache.release_inflight(:trust, "user_#{user.id}")
+    end
+    broadcast(stream_name, fetcher.render_from_cached_events(raw_events, accounts, user, blocking: false)) if scored.positive?
   ensure
     InteractionsCache.release_inflight(:interactions, "user_#{user_id}")
   end
@@ -46,15 +58,24 @@ class FetchInteractionsJob < ApplicationJob
     "interactions_user_#{user.id}"
   end
 
-  private
+  # Re-render the cached interactions and push them to the open page — after
+  # something changed that is not a relay fetch (new trust scores, "Not spam").
+  def self.rebroadcast(user)
+    accounts = user.accounts.order(:created_at).to_a
+    events = InteractionsCache.read_events(user)
+    return if accounts.empty? || events.blank?
+
+    interactions = Nostr::InteractionsFetcher.new.render_from_cached_events(events, accounts, user, blocking: false)
+    broadcast_render(user, stream_name_for(user), interactions)
+  end
 
   # Morph the target so existing DOM nodes (e.g. <img> for avatars) are
   # updated in place rather than replaced — avoids avatar flicker and
   # preserves Stimulus controller state across refreshes.
-  def broadcast(stream_name, interactions)
+  def self.broadcast_render(user, stream_name, interactions)
     # Rendered outside any request, so the locale has to come from the user
     # whose stream this is, not from the worker thread's default.
-    html = @user.with_locale do
+    html = user.with_locale do
       ApplicationController.render(
         partial: "interactions/interactions_content",
         locals: { interactions: interactions }
@@ -68,6 +89,12 @@ class FetchInteractionsJob < ApplicationJob
       attributes: { method: "morph" },
       html: html
     )
+  end
+
+  private
+
+  def broadcast(stream_name, interactions)
+    self.class.broadcast_render(@user, stream_name, interactions)
   end
 
   def clear_loading_toast(stream_name)

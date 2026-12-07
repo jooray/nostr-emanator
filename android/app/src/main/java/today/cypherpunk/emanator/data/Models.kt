@@ -364,13 +364,30 @@ data class Interaction(
     @SerialName("viewer_url") val viewerUrl: String? = null,
     val original: OriginalPost? = null,
     val references: List<Reference> = emptyList(),
+    val trust: InteractionTrust = InteractionTrust(),
 )
+
+/**
+ * Who vouches for the author (ApiSerializer#interaction_trust). "unknown" and
+ * "checking" are strangers: shown in the collapsed Unknown section.
+ */
+@Serializable
+data class InteractionTrust(
+    val level: String = "trusted",
+    val reason: String? = null,
+    @SerialName("wot_score") val wotScore: Int? = null,
+    @SerialName("spam_signals") val spamSignals: List<String> = emptyList(),
+    @SerialName("likely_spam") val likelySpam: Boolean = false,
+) {
+    val trusted get() = level == "trusted"
+}
 
 @Serializable
 data class InteractionsResponse(
     val interactions: List<Interaction> = emptyList(),
     val refreshing: Boolean = false,
     val loaded: Boolean = false,
+    @SerialName("wot_threshold") val wotThreshold: Int = 2,
 )
 
 @Serializable

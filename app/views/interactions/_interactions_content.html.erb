@@ -1,10 +1,35 @@
+<%# Trusted interactions first; strangers (nobody we follow vouches for them)
+    in a collapsed section below, the likely spam at its bottom. Nothing from a
+    stranger is dropped: a new person is one tap away. %>
+<% trusted, strangers = Array(interactions).partition { |i| i[:trust] == Trust::InteractionClassifier::TRUSTED } %>
+<% strangers = strangers.sort_by { |i| [ i[:likely_spam] ? 1 : 0, -i[:created_at].to_i ] } %>
 <div id="interactions_content" data-interactions-filter-target="content">
-  <% if interactions.present? && interactions.any? %>
+  <% if trusted.any? || strangers.any? %>
     <div class="space-y-3">
-      <% interactions.each do |interaction| %>
+      <% trusted.each do |interaction| %>
         <%= render "interactions/interaction_card", interaction: interaction %>
       <% end %>
     </div>
+    <% if trusted.empty? %>
+      <p class="border rule p-6 text-center text-sm text-gray-500 dark:text-gray-400"><%= t(".no_trusted") %></p>
+    <% end %>
+
+    <% if strangers.any? %>
+      <%# The open state survives live morphs: see disclosure_controller.js. %>
+      <details id="interactions_unknown" class="mt-6 border-t rule pt-4"
+               data-controller="disclosure"
+               data-action="turbo:before-morph-attribute->disclosure#keep">
+        <summary class="condensed cursor-pointer select-none text-[13px] font-semibold uppercase tracking-[0.14em] text-gray-600 hover:text-amber-600 dark:text-gray-400 dark:hover:text-amber-400">
+          <%= t(".unknown_title", count: strangers.size) %>
+        </summary>
+        <p class="mt-2 mb-3 text-xs text-gray-500 dark:text-gray-400"><%= t(".unknown_help", threshold: Trust::WebOfTrust.threshold) %></p>
+        <div class="space-y-3">
+          <% strangers.each do |interaction| %>
+            <%= render "interactions/interaction_card", interaction: interaction %>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
   <% else %>
     <div class="border rule p-12 text-center">
       <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -23,10 +23,42 @@ module Nostr
       filtered = events.reject { |e| muted.include?(e["pubkey"]) }
 
       pubkey_to_account = accounts.index_by(&:pubkey_hex)
-      interactions = build_interactions_from_events(filtered, pubkey_to_account, accounts, limit)
+      all = build_all_interactions(filtered, pubkey_to_account, accounts)
 
+      # Trust is decided before the limit, so a wave of spam can never push a
+      # real reply off the page: trusted and unknown are capped separately.
+      verdicts = Trust::InteractionClassifier.new(user).classify(all.map { |i| i[:author_pubkey] })
+      trusted, strangers = all.partition { |i| verdicts[i[:author_pubkey]]&.trusted? }
+      # Spam signals before the cap too: a wave of airdrop spam must not push a
+      # genuine newcomer out of the Unknown section either.
+      apply_spam_signals(strangers)
+      strangers = strangers.sort_by { |i| [ i[:likely_spam] ? 1 : 0, -i[:created_at].to_i ] }.first(unknown_limit)
+
+      interactions = merge_balanced(trusted, accounts, limit) + strangers
       enrich_from_caches(interactions, accounts, blocking: blocking)
+      apply_trust(interactions, verdicts)
       interactions
+    end
+
+    # The account page's short list: this account's interactions from the
+    # cache, trusted authors only — a summary is no place for the Unknown pile.
+    # Never touches a relay; profiles that are not cached yet are fetched in the
+    # background.
+    def recent_for_account(account, user, since: 7.days.ago, limit: 10)
+      mine = Array(InteractionsCache.read_events(user)).select do |event|
+        event["created_at"].to_i >= since.to_i &&
+          (event["tags"] || []).any? { |tag| tag[0] == "p" && tag[1] == account.pubkey_hex }
+      end
+      render_from_cached_events(mine, [ account ], user, limit: limit, blocking: false)
+        .select { |i| i[:trust] == Trust::InteractionClassifier::TRUSTED }
+    end
+
+    # Unknown authors that still need a web-of-trust score, for the background
+    # job. Muted authors are left out: they are hidden whatever the score.
+    def self.unscored_authors(events, user)
+      muted = InteractionsCache.read_muted_pubkeys(user)
+      authors = Array(events).map { |e| e["pubkey"] }.compact.uniq.reject { |pk| muted.include?(pk) }
+      Trust::InteractionClassifier.new(user).pending(authors)
     end
 
     # Relay path: fetch raw events in parallel across relays, stream partial
@@ -43,6 +75,10 @@ module Nostr
 
     # Build interaction hashes in memory from raw relay events.
     def build_interactions_from_events(raw_events, pubkey_to_account, accounts, limit)
+      merge_balanced(build_all_interactions(raw_events, pubkey_to_account, accounts), accounts, limit)
+    end
+
+    def build_all_interactions(raw_events, pubkey_to_account, accounts)
       interactions = raw_events.filter_map do |event|
         p_tags = (event["tags"] || []).select { |t| t[0] == "p" }.map { |t| t[1] }
         target_account = p_tags.filter_map { |pk| pubkey_to_account[pk] }.first
@@ -51,7 +87,7 @@ module Nostr
         build_interaction(event, target_account)
       end
 
-      merge_balanced(interactions.uniq { |i| i[:event_id] }, accounts, limit)
+      interactions.uniq { |i| i[:event_id] }
     end
 
     def build_interaction(event, target_account)
@@ -251,6 +287,33 @@ module Nostr
     end
 
     private
+
+    def unknown_limit
+      (Trust::WebOfTrust.config[:unknown_limit] || 30).to_i
+    end
+
+    def apply_trust(interactions, verdicts)
+      interactions.each do |interaction|
+        verdict = verdicts[interaction[:author_pubkey]]
+        interaction[:trust] = verdict&.level || Trust::InteractionClassifier::CHECKING
+        interaction[:trust_reason] = verdict&.reason
+        interaction[:wot_score] = verdict&.wot_score
+        interaction[:spam_signals] ||= []
+        interaction[:likely_spam] ||= false
+      end
+    end
+
+    # Strangers only: the signals sort and label the Unknown section and have no
+    # say over trust. "Has no profile" reads the profile cache (one read_multi);
+    # an author not fetched yet is not claimed to have none.
+    def apply_spam_signals(interactions)
+      profiles = InteractionsCache.profile_data_multi(interactions.map { |i| i[:author_pubkey] })
+      interactions.each do |interaction|
+        signals = Trust::SpamSignals.for(interaction[:raw_event], profile: profiles[interaction[:author_pubkey]])
+        interaction[:spam_signals] = signals
+        interaction[:likely_spam] = Trust::SpamSignals.likely_spam?(signals)
+      end
+    end
 
     def apply_original_post(interaction, event, accounts, account_pubkeys = nil)
       interaction[:original_post_content] = event["content"]

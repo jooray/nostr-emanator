@@ -53,10 +53,7 @@ module Api
       end
 
       def recent_interactions
-        fetcher = Nostr::InteractionsFetcher.new
-        interactions = fetcher.fetch_for_account(@account, since: 7.days.ago, limit: 10)
-        fetcher.enrich_with_profiles(interactions)
-        fetcher.enrich_with_original_posts(interactions, [ @account ])
+        interactions = Nostr::InteractionsFetcher.new.recent_for_account(@account, current_user)
         render json: { interactions: interactions.map { |i| serializer.interaction(i) } }
       rescue StandardError => e
         Rails.logger.warn("Failed to fetch interactions for account #{@account.id}: #{e.message}")

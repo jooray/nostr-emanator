@@ -129,6 +129,26 @@
     <string name="int_sign_and_publish">Firmar y publicar</string>
     <string name="int_empty_title">Todavía no hay interacciones</string>
     <string name="int_empty_body">Aquí aparecerán las interacciones de otras personas a medida que respondan, citen o mencionen a tus cuentas.</string>
+    <plurals name="int_unknown_title">
+        <item quantity="one">Desconocidos (%d)</item>
+        <item quantity="many">Desconocidos (%d)</item>
+        <item quantity="other">Desconocidos (%d)</item>
+    </plurals>
+    <string name="int_unknown_help">De personas a las que no sigue ninguna de tus cuentas y a las que siguen menos de %1$d de las personas que sigues. Aquí suele caer el spam, pero también la gente nueva.</string>
+    <string name="int_no_trusted">Todavía nada de gente que conoces. Las interacciones de desconocidos están abajo.</string>
+    <string name="int_likely_spam">Probablemente spam</string>
+    <string name="int_checking">Comprobando quién le sigue…</string>
+    <string name="int_wot_none">Nadie a quien sigues le sigue</string>
+    <plurals name="int_wot_votes">
+        <item quantity="one">Le sigue %d persona a la que sigues</item>
+        <item quantity="many">Le siguen %d personas a las que sigues</item>
+        <item quantity="other">Le siguen %d personas a las que sigues</item>
+    </plurals>
+    <string name="int_signal_mass_mention">etiqueta a mucha gente</string>
+    <string name="int_signal_obfuscated">letras revueltas</string>
+    <string name="int_signal_no_profile">sin perfil</string>
+    <string name="int_signal_link">enlace</string>
+    <string name="int_not_spam">No es spam</string>
     <string name="int_loading">Cargando las últimas interacciones…</string>
     <string name="int_none_selected_title">Ninguna cuenta seleccionada</string>
     <string name="int_none_selected_body">Selecciona una cuenta arriba para ver sus interacciones.</string>

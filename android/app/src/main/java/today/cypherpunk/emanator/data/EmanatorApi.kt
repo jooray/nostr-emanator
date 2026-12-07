@@ -101,6 +101,8 @@ class EmanatorApi(val client: ApiClient) {
             "action_type" to type, "target_event_id" to eventId, "target_pubkey" to pubkey, "target_event_kind" to kind,
         )))
     suspend fun nostrActionStatus(id: Long): NostrActionResult = client.get("/api/v1/nostr_actions/$id")
+    /** "Not spam": the author joins the user's allowlist (local, nothing is published). */
+    suspend fun trustAuthor(pubkey: String) = client.postUnit("/api/v1/interactions/trust", mapOf("pubkey" to pubkey))
 
     // --- messaging ------------------------------------------------------------------------
     suspend fun inbox(tab: String, unreadOnly: Boolean, page: Int, accountIds: List<Long>? = null): Inbox =

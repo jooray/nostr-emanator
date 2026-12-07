@@ -267,7 +267,20 @@ class ApiSerializer
       nevent: nevent_for(item[:event_id], item[:author_pubkey]),
       viewer_url: viewer_event_url(item[:event_id], item[:author_pubkey]),
       original: original_post(item),
-      references: references(item[:content])
+      references: references(item[:content]),
+      trust: interaction_trust(item)
+    }
+  end
+
+  # "trusted" | "unknown" | "checking"; strangers ("unknown", "checking") go
+  # into the collapsed Unknown section, likely spam at its bottom.
+  def interaction_trust(item)
+    {
+      level: item[:trust] || "trusted",
+      reason: item[:trust_reason],
+      wot_score: item[:wot_score],
+      spam_signals: Array(item[:spam_signals]),
+      likely_spam: item[:likely_spam] || false
     }
   end
 

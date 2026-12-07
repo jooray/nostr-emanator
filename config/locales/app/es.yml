@@ -10,6 +10,7 @@ es:
       unauthorized: Tu sesión en este dispositivo ha terminado. Vuelve a iniciar sesión.
       not_found: No encontrado.
       upgrade_required: Esta versión de la app es demasiado antigua para el servidor. Actualízala.
+      invalid_pubkey: Esa no es una clave pública válida.
 
   billing_returns:
     show:

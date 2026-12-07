@@ -212,9 +212,32 @@ cs:
       reply_placeholder: Napiš svou odpověď...
       cancel: Zrušit
       sign_and_publish: Podepsat a zveřejnit
+      trust:
+        likely_spam: Nejspíš spam
+        checking: Ověřuji, kdo je sleduje…
+        wot_none: Nesleduje je nikdo, koho sleduješ
+        wot_votes:
+          one: Sleduje je %{count} člověk, kterého sleduješ
+          few: Sledují je %{count} lidé, které sleduješ
+          many: Sleduje je %{count} lidí, které sleduješ
+          other: Sleduje je %{count} lidí, které sleduješ
+        signals:
+          mass_mention: označuje hodně lidí
+          obfuscated: přeházená písmena
+          no_profile: bez profilu
+          link: odkaz
+        not_spam: Není spam
+        not_spam_title: Od teď zobrazuj tohoto autora mezi interakcemi. Nic se nezveřejní.
     interactions_content:
       empty_title: Zatím žádné interakce
       empty_body: Tady se objeví interakce od ostatních, jakmile na tvoje účty odpoví, citují je nebo je zmíní.
+      no_trusted: Zatím nic od lidí, které znáš. Interakce od neznámých jsou níže.
+      unknown_title:
+        one: Neznámí (%{count})
+        few: Neznámí (%{count})
+        many: Neznámí (%{count})
+        other: Neznámí (%{count})
+      unknown_help: Od lidí, které nesleduje žádný z tvých účtů a sleduje je méně než %{threshold} lidí, které sleduješ. Sem obvykle padá spam, ale i noví lidé.
     loading_toast:
       loading: Načítají se poslední interakce…
 
@@ -234,6 +257,9 @@ cs:
       published: Odpověď zveřejněna!
       signing_stalled: Podepisování se zaseklo. Zkus to znovu.
       publishing_failed: Zveřejnění selhalo. Zkus to znovu ze stránky příspěvku.
+    trust_author:
+      trusted: Přesunuto mezi interakce
+      failed: Nepovedlo se, zkus to znovu
     interaction_actions:
       signing: Podepisování...
       failed: Selhalo

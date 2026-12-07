@@ -33,6 +33,12 @@ application.register("mobile-nav", MobileNavController)
 import InlineReplyController from "./inline_reply_controller"
 application.register("inline-reply", InlineReplyController)
 
+import DisclosureController from "./disclosure_controller"
+application.register("disclosure", DisclosureController)
+
+import TrustAuthorController from "./trust_author_controller"
+application.register("trust-author", TrustAuthorController)
+
 import InteractionActionsController from "./interaction_actions_controller"
 application.register("interaction-actions", InteractionActionsController)
 

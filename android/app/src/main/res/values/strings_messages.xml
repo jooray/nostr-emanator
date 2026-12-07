@@ -134,6 +134,24 @@
     <string name="int_sign_and_publish">Sign &amp; Publish</string>
     <string name="int_empty_title">No interactions yet</string>
     <string name="int_empty_body">Interactions from others will appear here as they reply to, quote, or mention your accounts.</string>
+    <plurals name="int_unknown_title">
+        <item quantity="one">Unknown (%d)</item>
+        <item quantity="other">Unknown (%d)</item>
+    </plurals>
+    <string name="int_unknown_help">From people none of your accounts follow and fewer than %1$d of the people you follow do. Spam usually lands here; so do new people.</string>
+    <string name="int_no_trusted">Nothing from people you know yet. Interactions from strangers are below.</string>
+    <string name="int_likely_spam">Likely spam</string>
+    <string name="int_checking">Checking who vouches for them…</string>
+    <string name="int_wot_none">Nobody you follow follows them</string>
+    <plurals name="int_wot_votes">
+        <item quantity="one">Followed by %d person you follow</item>
+        <item quantity="other">Followed by %d people you follow</item>
+    </plurals>
+    <string name="int_signal_mass_mention">tags many people</string>
+    <string name="int_signal_obfuscated">scrambled letters</string>
+    <string name="int_signal_no_profile">no profile</string>
+    <string name="int_signal_link">link</string>
+    <string name="int_not_spam">Not spam</string>
     <string name="int_loading">Loading latest interactions…</string>
     <string name="int_none_selected_title">No accounts selected</string>
     <string name="int_none_selected_body">Select an account above to see its interactions.</string>

@@ -201,9 +201,28 @@ es:
       reply_placeholder: Escribe tu respuesta…
       cancel: Cancelar
       sign_and_publish: Firmar y publicar
+      trust:
+        likely_spam: Probablemente spam
+        checking: Comprobando quién le sigue…
+        wot_none: Nadie a quien sigues le sigue
+        wot_votes:
+          one: Le sigue %{count} persona a la que sigues
+          other: Le siguen %{count} personas a las que sigues
+        signals:
+          mass_mention: etiqueta a mucha gente
+          obfuscated: letras revueltas
+          no_profile: sin perfil
+          link: enlace
+        not_spam: No es spam
+        not_spam_title: A partir de ahora, muestra a este autor entre tus interacciones. No se publica nada.
     interactions_content:
       empty_title: Todavía no hay interacciones
       empty_body: Aquí aparecerán las interacciones de otras personas a medida que respondan, citen o mencionen a tus cuentas.
+      no_trusted: Todavía nada de gente que conoces. Las interacciones de desconocidos están abajo.
+      unknown_title:
+        one: Desconocidos (%{count})
+        other: Desconocidos (%{count})
+      unknown_help: De personas a las que no sigue ninguna de tus cuentas y a las que siguen menos de %{threshold} de las personas que sigues. Aquí suele caer el spam, pero también la gente nueva.
     loading_toast:
       loading: Cargando las últimas interacciones…
 
@@ -223,6 +242,9 @@ es:
       published: "¡Respuesta publicada!"
       signing_stalled: La firma se estancó. Reintenta para volver a intentarlo.
       publishing_failed: La publicación falló. Inténtalo de nuevo desde la página de la publicación.
+    trust_author:
+      trusted: Movido a tus interacciones
+      failed: Ha fallado, inténtalo de nuevo
     interaction_actions:
       signing: Firmando…
       failed: Falló

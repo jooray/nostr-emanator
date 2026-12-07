@@ -175,6 +175,21 @@ default: &default
     # to false to follow the spec strictly.
     reply_to_observed_relays: true
 
+  trust:
+    # Interactions (replies, mentions, quotes) from strangers are split off into
+    # a collapsed "Unknown" section. An author is a stranger unless they are one
+    # of our accounts, followed by any of them, someone we already replied to or
+    # followed, allowlisted with "Not spam", or vouched for by the web of trust.
+    #
+    # Web of trust = how many of the people our accounts follow also follow the
+    # author. Two, not one: people with big follow lists occasionally follow a
+    # bot, so a single vote is cheap; two independent ones are not.
+    wot_threshold: 2
+    # Relay queries (one per batch of authors) per user per hour. Over budget an
+    # author stays "checking" in the Unknown section until the next hour.
+    wot_queries_per_hour: 30
+    # Unknown interactions kept for the collapsed section, newest first.
+    unknown_limit: 30
   ai:
     provider: venice
     endpoint: https://api.venice.ai/api/v1
@@ -190,8 +205,8 @@ default: &default
   # release that is already downloadable.
   android:
     min_version_code: 1
-    latest_version_code: 12
-    latest_version_name: "1.5.4"
+    latest_version_code: 13
+    latest_version_name: "1.6.0"
     download_url: https://emanator.cypherpunk.today/android
     zapstore_url: https://zapstore.dev/apps/today.cypherpunk.emanator
     # Releases are also published on GitHub; Obtainium tracks them from there.

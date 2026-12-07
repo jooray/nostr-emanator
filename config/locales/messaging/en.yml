@@ -201,9 +201,28 @@ en:
       reply_placeholder: Write your reply...
       cancel: Cancel
       sign_and_publish: Sign & Publish
+      trust:
+        likely_spam: Likely spam
+        checking: Checking who vouches for them…
+        wot_none: Nobody you follow follows them
+        wot_votes:
+          one: Followed by %{count} person you follow
+          other: Followed by %{count} people you follow
+        signals:
+          mass_mention: tags many people
+          obfuscated: scrambled letters
+          no_profile: no profile
+          link: link
+        not_spam: Not spam
+        not_spam_title: Show this author among your interactions from now on. Nothing is published.
     interactions_content:
       empty_title: No interactions yet
       empty_body: Interactions from others will appear here as they reply to, quote, or mention your accounts.
+      no_trusted: Nothing from people you know yet. Interactions from strangers are below.
+      unknown_title:
+        one: Unknown (%{count})
+        other: Unknown (%{count})
+      unknown_help: From people none of your accounts follow and fewer than %{threshold} of the people you follow do. Spam usually lands here; so do new people.
     loading_toast:
       loading: Loading latest interactions…
 
@@ -223,6 +242,9 @@ en:
       published: Reply published!
       signing_stalled: Signing stalled. Retry to try again.
       publishing_failed: Publishing failed. Please try again from the post page.
+    trust_author:
+      trusted: Moved to your interactions
+      failed: Failed, try again
     interaction_actions:
       signing: Signing...
       failed: Failed
