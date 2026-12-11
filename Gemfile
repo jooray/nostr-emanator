@@ -51,7 +51,7 @@ gem "nostr_billing", path: "vendor/gems/nostr_billing"
 
 # Pagination
 gem "kaminari"
-gem "rails-i18n", "~> 8.0"
+gem "rails-i18n", "~> 8.1"
 
 # QR Code generation
 gem "rqrcode"
