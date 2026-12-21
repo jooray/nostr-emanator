@@ -168,6 +168,15 @@ data class Account(
     val counts: AccountCounts? = null,
 ) {
     fun mini() = AccountMini(id, name, username, pictureUrl, npub, ink, chop, hasSigner)
+
+    /**
+     * Whether the server has a kind-0 profile cached for this account yet.
+     * Pairing finishes as soon as the signer answers; the profile is fetched
+     * from relays afterwards (web: Account#profile_known?), so a brand-new
+     * account reads as unknown until it lands.
+     */
+    val profileKnown: Boolean
+        get() = !displayName.isNullOrBlank() || !username.isNullOrBlank() || !pictureUrl.isNullOrBlank()
 }
 
 @Serializable

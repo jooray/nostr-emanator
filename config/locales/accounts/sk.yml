@@ -160,6 +160,7 @@ sk:
       recent_interactions: Nedávne interakcie
       recent_interactions_help: Odpovede, citácie a zmienky od ostatných
       view_all: Zobraziť všetko
+      fetching_profile: Načítavam profil z relayov…
 
     settings:
       title: Nastavenia účtu

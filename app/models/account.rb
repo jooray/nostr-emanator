@@ -51,6 +51,15 @@ class Account < ApplicationRecord
     display_name.presence || username.presence || npub&.truncate(20) || pubkey_hex.truncate(16)
   end
 
+  # Whether a kind-0 profile has landed in the columns the UI reads. Pairing
+  # answers as soon as the signer does, and FetchAccountProfileJob fetches the
+  # profile from relays afterwards, so a brand-new account is unknown for the
+  # first seconds of its life — the account page says so and waits for it
+  # rather than presenting "Unnamed account" as the identity.
+  def profile_known?
+    display_name.present? || username.present? || picture_url.present?
+  end
+
   # An identity's ink, taken from the industrial wire-marker code: blue, slate,
   # brown, teal, steel, violet, olive, mauve.
   #

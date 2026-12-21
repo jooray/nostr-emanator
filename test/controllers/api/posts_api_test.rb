@@ -171,5 +171,4 @@ class PostsApiTest < ActionDispatch::IntegrationTest
     api_post "/api/v1/boosts", params: { account_id: booster.id, event_id: "12" * 32, pubkey: booster.pubkey_hex }
     assert_response :unprocessable_entity
   end
-
 end

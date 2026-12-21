@@ -153,6 +153,7 @@ es:
       recent_interactions: Interacciones recientes
       recent_interactions_help: Respuestas, citas y menciones de otras personas
       view_all: Ver todo
+      fetching_profile: Obteniendo el perfil de los relays…
 
     settings:
       title: Ajustes de la cuenta

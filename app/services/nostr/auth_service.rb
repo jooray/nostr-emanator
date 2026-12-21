@@ -119,11 +119,8 @@ module Nostr
         expires_at: SESSION_EXPIRY.from_now
       )
 
-      app_name = "Emanator"
       relay_params = @auth_relays.map { |r| "relay=#{CGI.escape(r)}" }.join("&")
-      metadata = "secret=#{secret}&name=#{CGI.escape(app_name)}" \
-                 "&perms=#{escape_perms(PERMISSIONS)}&url=#{CGI.escape(canonical_url)}"
-      uri = "nostrconnect://#{pubkey_hex}?#{relay_params}&#{metadata}"
+      uri = "nostrconnect://#{pubkey_hex}?#{relay_params}&#{connect_metadata(secret)}"
 
       {
         uri: uri,
@@ -248,6 +245,29 @@ module Nostr
 
     # The host a login proof's "domain" tag must name.
     def domain = URI(canonical_url).host
+
+    # The client metadata a nostrconnect:// URI carries. Amber shows `name` as
+    # the connection name and `image` as its icon, on the approval screen and in
+    # its list of connected apps; without `image` it shows a placeholder. The
+    # signer fetches the icon itself, from the phone, so it must be a public
+    # absolute URL: built from canonical_url, a self-hosted install points at
+    # its own icon (and a localhost dev install simply shows none).
+    def connect_metadata(secret)
+      "secret=#{secret}&name=Emanator&perms=#{escape_perms(PERMISSIONS)}" \
+        "&url=#{escape_url(canonical_url)}&image=#{escape_url(icon_url)}"
+    end
+
+    # Like escape_perms: `:` and `/` are legal unencoded in a query, and the
+    # icon pushed the pairing QR over its scannable budget by exactly the
+    # characters %3A%2F%2F wastes.
+    def escape_url(url)
+      CGI.escape(url).gsub("%3A", ":").gsub("%2F", "/")
+    end
+
+    # The 512 px square PWA icon (public/icon.png).
+    def icon_url
+      "#{canonical_url.chomp('/')}/icon.png"
+    end
 
     def canonical_url
       @config.dig(:app, :canonical_url) || "https://emanator.cypherpunk.today"

@@ -157,6 +157,7 @@ cs:
       recent_interactions: Nedávné interakce
       recent_interactions_help: Odpovědi, citace a zmínky od ostatních
       view_all: Zobrazit vše
+      fetching_profile: Načítám profil z relayů…
 
     settings:
       title: Nastavení účtu

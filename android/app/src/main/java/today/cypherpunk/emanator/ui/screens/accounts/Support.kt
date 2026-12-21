@@ -28,12 +28,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 import today.cypherpunk.emanator.R
+import today.cypherpunk.emanator.data.AccountDetail
 import today.cypherpunk.emanator.data.ApiException
 import today.cypherpunk.emanator.data.Loadable
 import today.cypherpunk.emanator.data.ResponseCache
@@ -75,6 +77,28 @@ class LoadVm<T>(
     fun set(value: T) {
         _state.value = Loadable(data = value)
         viewModelScope.launch { cache.write(key, serializer, value) }
+    }
+}
+
+/** How long an account screen keeps asking for a profile that is still in flight. */
+private val PROFILE_SETTLE_DELAYS = listOf(1_500L, 3_000L, 4_500L, 6_000L, 8_000L)
+
+/**
+ * Pairing completes as soon as the signer answers; the kind-0 profile is a relay
+ * round-trip the *server* does afterwards, so a brand-new account opens without a
+ * name. The web gets the header pushed in over its websocket when it lands; the
+ * app has no cable client, so it reads the account again instead — five cheap
+ * reads spread over ~23 s on a screen that already waits seconds for two relay
+ * fetches, and nothing at all once the profile is there.
+ */
+suspend fun LoadVm<AccountDetail>.settleProfile(reloadAlways: Boolean = false) {
+    for (wait in PROFILE_SETTLE_DELAYS) {
+        delay(wait)
+        // The initial load is usually still in flight on the first pass; a null
+        // read is "not yet", not "done". A manual refresh re-reads regardless,
+        // since what is on screen is the stale profile it is meant to replace.
+        if (!reloadAlways && state.value.data?.account?.profileKnown == true) return
+        load()
     }
 }
 

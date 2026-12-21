@@ -81,6 +81,9 @@ application.register("repost-picker", RepostPickerController)
 import ElapsedController from "./elapsed_controller"
 application.register("elapsed", ElapsedController)
 
+import ProfileSettleController from "./profile_settle_controller"
+application.register("profile-settle", ProfileSettleController)
+
 import AndroidAppBannerController from "./android_app_banner_controller"
 application.register("android-app-banner", AndroidAppBannerController)
 

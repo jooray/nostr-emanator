@@ -29,6 +29,9 @@ Rails.application.routes.draw do
       get :settings
       get :recent_events
       get :recent_interactions
+      # The account page's identity strip on its own: a freshly paired account
+      # polls it until the profile fetch lands (see profile_settle_controller).
+      get :profile_header
       # Nostr profile (kind 0) editing. Publishing blocks on signer approval, so
       # `update_profile` enqueues and `profile_status` is what the page polls.
       get :profile

@@ -1,0 +1,58 @@
+<%# The identity strip at the top of the account page: avatar, name, handle,
+    signer state, post count.
+
+    Its own partial, with its own DOM id, so FetchAccountProfileJob can replace
+    it in place instead of the page keeping "Unnamed account" until a manual
+    reload. Pairing completes as soon as the signer answers; the kind-0 profile
+    is a relay round-trip that runs in the background afterwards.
+
+    settle_attempts (see profile_settle_controller.js) is the other half of that:
+    a Turbo broadcast only reaches pages that are already subscribed to the
+    stream, so one that lands while the account page is still arriving is lost.
+    While the profile is missing the header therefore asks for itself a few
+    times, and stops as soon as it arrives. %>
+<% attempts = local_assigns.fetch(:settle_attempts, 10).to_i %>
+<%# The "still fetching" note is only honest while the poll can still bring the
+    profile in: an identity that simply has no kind 0 settles on "Unnamed Account". %>
+<% settling = !account.profile_known? && attempts.positive? %>
+
+<%= tag.div id: dom_id(account, :profile_header), class: "border rule overflow-hidden",
+            data: profile_settle_data(account, attempts) do %>
+  <div class="p-4 flex items-center gap-4">
+    <%= link_to nprofile_url(account.npub), target: "_blank", rel: "noopener noreferrer", title: t("accounts.index.view_profile"), class: "flex items-center gap-4 flex-1 min-w-0 group" do %>
+      <% if account.picture_url.present? %>
+        <img src="<%= account.picture_url %>" alt="<%= account.display_name_or_npub %>" class="h-14 w-14 rounded-full object-cover flex-shrink-0">
+      <% else %>
+        <div class="h-14 w-14 flex items-center justify-center flex-shrink-0 border border-gray-400 dark:border-gray-500"><span class="text-xl font-medium condensed font-bold uppercase tracking-wide text-gray-600 dark:text-gray-300"><%= account.display_name_or_npub[0].upcase %></span></div>
+      <% end %>
+      <div class="flex-1 min-w-0">
+        <h2 class="text-lg font-bold text-gray-900 dark:text-white truncate group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+          <%= account.display_name.presence || t("accounts.unnamed_account") %>
+        </h2>
+        <% if account.username.present? %>
+          <p class="text-sm text-gray-500 dark:text-gray-400">@<%= account.username %></p>
+        <% elsif settling %>
+          <%# Not "unnamed": the name is on its way, and saying which is the
+              difference between looking broken and looking busy. %>
+          <p class="mt-0.5 text-xs text-gray-400 dark:text-gray-500"><%= t("accounts.show.fetching_profile") %></p>
+        <% end %>
+      </div>
+    <% end %>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <% if account.has_signer? %>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+          <span class="flex h-2 w-2 rounded-full bg-green-500"></span>
+          <%= t("accounts.signer_connected") %>
+        </span>
+      <% else %>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+          <span class="flex h-2 w-2 rounded-full bg-yellow-500"></span>
+          <%= t("accounts.no_signer") %>
+        </span>
+      <% end %>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+        <%= t("accounts.posts_count", count: account.posts.count) %>
+      </span>
+    </div>
+  </div>
+<% end %>

@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
 class AccountsController < ApplicationController
-  before_action :set_account, only: [ :show, :edit, :update, :destroy, :refresh_profile, :refresh_relays, :re_pair, :re_pair_poll, :settings, :recent_events, :recent_interactions, :profile, :update_profile, :profile_status ]
+  # How many more times the account page may ask for a profile-less header
+  # (see #profile_header and profile_settle_controller.js).
+  SETTLE_ATTEMPTS_CAP = 20
+
+  before_action :set_account, only: [ :show, :edit, :update, :destroy, :refresh_profile, :refresh_relays, :re_pair, :re_pair_poll, :settings, :recent_events, :recent_interactions, :profile, :update_profile, :profile_status, :profile_header ]
 
   # L1: generate_connect_uri creates a NostrAuthSession and a subscription on
   # the supervisor's shared relay sockets; cap how often a user can mint new
@@ -35,6 +39,19 @@ class AccountsController < ApplicationController
   def recent_interactions
     @interactions = fetch_recent_interactions
     render layout: false
+  end
+
+  # The identity strip alone, for the settle poll that runs while a freshly
+  # paired account's kind-0 profile is still being fetched (H11: the page no
+  # longer blocks on that fetch). Rendered without a layout, like the other
+  # fragments this page loads.
+  def profile_header
+    # A browser-cached copy would keep answering with the header the poll is
+    # trying to replace.
+    response.headers["Cache-Control"] = "no-store"
+    render partial: "accounts/profile_header",
+           locals: { account: @account, settle_attempts: remaining_settle_attempts },
+           layout: false
   end
 
   def new
@@ -230,6 +247,17 @@ class AccountsController < ApplicationController
 
   def pending_pairing_session
     NostrAuthSession.active.find_by(session_id: session[:account_pairing_session_id])
+  end
+
+  # How many more times the account page may ask for a profile-less header.
+  # FetchAccountProfileJob queries the relays one after another with a 5 s
+  # timeout each, so ~20 s covers a profile that only the last relay has; after
+  # that the header settles on "Unnamed account" and the Refresh Profile button
+  # is the way back. The count travels in the URL and comes back down through
+  # the partial, which is what makes the poll terminate — see
+  # profile_settle_controller.js.
+  def remaining_settle_attempts
+    params[:attempts].to_i.clamp(0, SETTLE_ATTEMPTS_CAP)
   end
 
   def pairing_rate_limited

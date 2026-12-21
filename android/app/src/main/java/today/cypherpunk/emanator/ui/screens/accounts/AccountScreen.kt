@@ -99,6 +99,9 @@ fun AccountScreen(nav: NavHostController, id: Long) {
         heard.load()
         all.load()
     }
+    // The server fetches the kind-0 profile from relays right after pairing, so a
+    // fresh account would otherwise stay nameless until the screen is reopened.
+    LaunchedEffect(id) { vm.settleProfile() }
 
     fun message(block: suspend () -> String?) = scope.launch {
         withSnackbar(snackbar) { block() }?.let { snackbar.showSnackbar(it) }
@@ -134,7 +137,13 @@ fun AccountScreen(nav: NavHostController, id: Long) {
                 recentEvents(eventsState, onBoost = { boosting = it }, onQuote = { quoting = it })
                 recentInteractions(heardState)
 
-                item { SettingsSection(account, nav, onRefreshProfile = { message { container.api.refreshAccountProfile(id).message } },
+                item { SettingsSection(account, nav,
+                    onRefreshProfile = {
+                        message { container.api.refreshAccountProfile(id).message }
+                        // The fetch is a background job; keep reading until the
+                        // header has the profile instead of leaving it stale.
+                        scope.launch { vm.settleProfile(reloadAlways = true) }
+                    },
                     onRefreshRelays = { message { container.api.refreshAccountRelays(id).message } }) }
 
                 item {

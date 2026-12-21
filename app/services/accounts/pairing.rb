@@ -22,9 +22,7 @@ module Accounts
     def self.connect_data(auth_session)
       relay_urls = auth_session.relay_urls
       relay_params = relay_urls.map { |r| "relay=#{CGI.escape(r)}" }.join("&")
-      canonical_url = Nostr::AuthService.new.canonical_url
-      metadata = "secret=#{auth_session.secret}&name=#{CGI.escape('Emanator')}" \
-                 "&perms=#{CGI.escape(Nostr::AuthService::PERMISSIONS)}&url=#{CGI.escape(canonical_url)}"
+      metadata = Nostr::AuthService.new.connect_metadata(auth_session.secret)
 
       {
         uri: "nostrconnect://#{auth_session.temp_pubkey}?#{relay_params}&#{metadata}",
