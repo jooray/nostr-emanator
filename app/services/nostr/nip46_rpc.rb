@@ -45,6 +45,9 @@ module Nostr
     # request — a retry re-prompts the user for the same refusal.
     class SignerError < Error; end
 
+    # Every signer relay refused to carry the request, so the signer never saw it.
+    class RelayRejected < Error; end
+
     DEFAULT_MAX_IN_FLIGHT   = 6
     DEFAULT_REQUEST_TIMEOUT = 90
     # How long to wait on the socket before looping to flush the outbox and
@@ -58,7 +61,7 @@ module Nostr
     # accepts and instantly drops us would otherwise be hammered into an IP ban.
     STABLE_CONNECTION = 15
 
-    Pending = Struct.new(:id, :event, :cond, :state, :result, :error, :sent_relays, keyword_init: true)
+    Pending = Struct.new(:id, :event, :cond, :state, :result, :error, :sent_relays, :rejected_by, keyword_init: true)
 
     # One per item handed to call_many. `error` is set instead of raised so a
     # single bad item cannot sink the batch.
@@ -189,7 +192,7 @@ module Nostr
 
       Pending.new(
         id: request[:request_id], event: request[:event],
-        cond: ConditionVariable.new, state: :queued, sent_relays: Set.new
+        cond: ConditionVariable.new, state: :queued, sent_relays: Set.new, rejected_by: Set.new
       )
     end
 
@@ -201,6 +204,7 @@ module Nostr
           case pending.state
           when :ok then return pending.result
           when :error then raise SignerError, "signer refused #{method}: #{pending.error.inspect}"
+          when :rejected then raise RelayRejected, "no relay accepted #{method}: #{pending.error.inspect}"
           when :dead then raise Disconnected, "connection lost while waiting for #{method}"
           end
 
@@ -228,7 +232,8 @@ module Nostr
     # which bounds *distinct* requests; a signer sees one request id per call
     # regardless of how many relays carried it.
     def reader_loop
-      relays = EventSignerService.signing_relays
+      relays = EventSignerService.signing_relays.uniq
+      @mutex.synchronize { @relay_count = relays.size }
       threads = relays.map { |url| Thread.new { relay_loop(url) } }
       threads.each(&:join)
     rescue StandardError => e
@@ -292,7 +297,7 @@ module Nostr
         return if frame == :closed
         next if frame == :idle
 
-        handle_frame(frame)
+        handle_frame(url, frame)
       end
     rescue IOError, SystemCallError, OpenSSL::SSL::SSLError => e
       Rails.logger.warn("NIP-46 RPC: socket error on #{url.inspect}: #{e.class}")
@@ -304,7 +309,7 @@ module Nostr
     # ephemeral, so the relay kept nothing).
     def publish_unsent(url, socket)
       due = @mutex.synchronize do
-        @pending.values.reject { |p| p.sent_relays.include?(url) || %i[ok error dead].include?(p.state) }
+        @pending.values.reject { |p| p.sent_relays.include?(url) || %i[ok error rejected dead].include?(p.state) }
       end
 
       due.each do |pending|
@@ -338,12 +343,12 @@ module Nostr
       :closed
     end
 
-    def handle_frame(frame)
+    def handle_frame(url, frame)
       case frame[0]
       when "EVENT"  then handle_event(frame[2])
-      when "OK"     then handle_ok(frame)
-      when "NOTICE" then Rails.logger.info("NIP-46 RPC: notice from #{@relay_url.inspect}: #{frame[1].inspect}")
-      when "CLOSED" then Rails.logger.warn("NIP-46 RPC: subscription closed by #{@relay_url.inspect}: #{frame[2].inspect}")
+      when "OK"     then handle_ok(url, frame)
+      when "NOTICE" then Rails.logger.info("NIP-46 RPC: notice from #{url.inspect}: #{frame[1].inspect}")
+      when "CLOSED" then Rails.logger.warn("NIP-46 RPC: subscription closed by #{url.inspect}: #{frame[2].inspect}")
       end
     end
 
@@ -388,10 +393,11 @@ module Nostr
       Rails.logger.warn("NIP-46 RPC: signer payload is not JSON: #{e.message}")
     end
 
-    # A rejected request event will never reach the signer, so fail it now rather
-    # than waiting out the full timeout. Only an OK naming one of our own event
-    # ids is ours.
-    def handle_ok(frame)
+    # One relay's refusal says nothing about the others, which may still deliver
+    # the request. Once every relay has refused it the signer will never see it, so
+    # fail it then rather than waiting out the full timeout. Only an OK naming one
+    # of our own event ids is ours.
+    def handle_ok(url, frame)
       event_id = frame[1]
       return if frame[2]
 
@@ -399,9 +405,12 @@ module Nostr
         pending = @pending.each_value.find { |p| p.event["id"] == event_id }
         next unless pending
 
-        Rails.logger.warn("NIP-46 RPC: #{@relay_url.inspect} rejected request event: #{frame[3].inspect}")
-        pending.state = :error
-        pending.error = "relay rejected the request: #{frame[3]}"
+        Rails.logger.warn("NIP-46 RPC: #{url.inspect} rejected request event: #{frame[3].inspect}")
+        pending.rejected_by << url
+        next unless pending.state == :sent && pending.rejected_by.size >= @relay_count
+
+        pending.state = :rejected
+        pending.error = frame[3]
         pending.cond.signal
       end
     end

@@ -144,6 +144,10 @@ Rails.application.routes.draw do
 
   # MCP (Model Context Protocol) endpoint — auth via Authorization: Bearer <api token>
   post "/mcp", to: "mcp/server#handle"
+  # Files for an agent's drafts: multipart, because base64 in JSON-RPC is no way
+  # to move a video.
+  post "/mcp/uploads", to: "mcp/uploads#create"
+  get "/mcp/uploads/:id", to: "mcp/uploads#show", as: :mcp_upload
 
   # Where BTCPay sends a payer who paid from the Android app. Public: the phone's
   # browser holds no Emanator session; the page only hands them back to the app.
@@ -245,7 +249,8 @@ Rails.application.routes.draw do
   end
 
   # PWA
-  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  # A fixed format: without it a client asking for HTML gets a 500 (no template).
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest, defaults: { format: :json }
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Health check

@@ -44,6 +44,13 @@ class UsersController < ApplicationController
       return
     end
 
+    if params[:user] && params[:user].key?(:time_format)
+      @user.time_format = params[:user][:time_format]
+      @user.save!
+      redirect_to edit_user_path(anchor: "time-format"), notice: t(".time_format_updated")
+      return
+    end
+
     if params[:user] && User::SHARE_NETWORKS.any? { |network| params[:user].key?("#{network}_share") }
       User::SHARE_NETWORKS.each do |network|
         key = "#{network}_share"

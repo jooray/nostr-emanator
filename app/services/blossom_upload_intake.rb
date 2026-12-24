@@ -4,8 +4,8 @@ require "fileutils"
 
 # Accepts one uploaded file for an account: validates it, stages the bytes on
 # disk, creates the BlossomUpload row and enqueues BlossomUploadJob. The web
-# composer and the native app both come through here, so the limits (99 MB,
-# the content-type allowlist, a paired signer) cannot differ between them.
+# composer, the native app and agents (/mcp/uploads) all come through here, so
+# the limits (size, allowed types, a paired signer) cannot differ between them.
 class BlossomUploadIntake
   Result = Struct.new(:upload, :error, :status, keyword_init: true) do
     def ok? = upload.present?
@@ -17,41 +17,55 @@ class BlossomUploadIntake
   end
 
   # `file` is an ActionDispatch::Http::UploadedFile.
-  def accept(file)
-    return failure(I18n.t("blossom_uploads.errors.no_file")) if file.blank?
+  def accept(file, alt: nil)
+    return failure(I18n.t("blossom_uploads.errors.no_file")) unless file.respond_to?(:tempfile)
     return failure(I18n.t("blossom_uploads.errors.no_signer")) unless @account.has_signer?
 
-    unless BlossomUpload.allowed_content_type?(file.content_type)
+    size = file.tempfile.size
+    return failure(I18n.t("blossom_uploads.errors.empty", filename: file.original_filename)) if size.zero?
+
+    # By content: the declared type and the name are whatever the sender wrote.
+    type = Media::Sniffer.type_of(file.tempfile.path)
+    return failure(I18n.t("blossom_uploads.errors.heif", filename: file.original_filename)) if type == Media::Sniffer::HEIF
+    unless Media::Sniffer::EXTENSIONS.key?(type)
       return failure(I18n.t("blossom_uploads.errors.type_not_allowed",
                             filename: file.original_filename,
                             types: BlossomUpload.allowed_types_description))
     end
 
-    size = declared_size(file)
-    if size.to_i > BlossomUpload::MAX_BYTES
+    limit = type.start_with?("image/") ? BlossomUpload::MAX_IMAGE_BYTES : BlossomUpload::MAX_BYTES
+    if size > limit
       return failure(
         I18n.t("blossom_uploads.errors.too_large",
-               filename: file.original_filename,
-               size: human_size(size),
-               limit: human_size(BlossomUpload::MAX_BYTES)),
+               filename: file.original_filename, size: human_size(size), limit: human_size(limit)),
         status: :payload_too_large
       )
     end
-    return failure(I18n.t("blossom_uploads.errors.empty", filename: file.original_filename)) if size.to_i.zero?
 
     BlossomUpload.sweep_stale!
+    if BlossomUpload.unfinished.where(user: @user).sum(:byte_size) + size > BlossomUpload::MAX_PENDING_BYTES
+      return failure(I18n.t("blossom_uploads.errors.rate_limited"), status: :too_many_requests)
+    end
 
     upload = BlossomUpload.create!(
       user: @user,
       account: @account,
       status: "pending",
       step: I18n.t("blossom_uploads.steps.queued"),
-      filename: file.original_filename,
-      content_type: normalized_content_type(file.content_type),
-      byte_size: size
+      filename: file.original_filename.to_s.truncate(200),
+      content_type: type,
+      byte_size: size,
+      alt: alt
     )
 
-    stage_file!(upload, file)
+    begin
+      stage_file!(upload, file)
+    rescue SystemCallError => e # a full disk, most likely
+      Rails.logger.error("BlossomUpload #{upload.id}: could not stage the file: #{e.message}")
+      message = I18n.t("blossom_uploads.errors.could_not_start")
+      upload.fail!(message)
+      return failure(message, status: :service_unavailable)
+    end
     BlossomUploadJob.perform_later(upload.id)
     Result.new(upload: upload)
   rescue ActiveRecord::RecordInvalid => e
@@ -60,16 +74,6 @@ class BlossomUploadIntake
 
   private
 
-  # The whole file is already buffered by Rack before params are parsed, so the
-  # cap is enforced against the staged tempfile — before anything reads it.
-  def declared_size(file)
-    file.tempfile.size if file.respond_to?(:tempfile) && file.tempfile.respond_to?(:size)
-  end
-
-  def normalized_content_type(content_type)
-    content_type.to_s.split(";").first.to_s.strip.downcase.presence || "application/octet-stream"
-  end
-
   # Rack unlinks the multipart tempfile when the request ends, so copy the bytes
   # (streamed, never held in memory) somewhere the job can still find them.
   def stage_file!(upload, file)
@@ -77,8 +81,9 @@ class BlossomUploadIntake
     FileUtils.mkdir_p(dir)
     path = dir.join("#{upload.id}-#{SecureRandom.hex(8)}").to_s
 
-    File.open(path, "wb") { |dest| IO.copy_stream(file.tempfile, dest) }
+    # Before the copy, so that fail! and the sweep know what to delete.
     upload.update!(file_path: path)
+    File.open(path, "wb") { |dest| IO.copy_stream(file.tempfile, dest) }
   end
 
   def human_size(bytes) = ActiveSupport::NumberHelper.number_to_human_size(bytes)

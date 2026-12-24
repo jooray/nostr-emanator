@@ -44,10 +44,12 @@ telltale AI-writing patterns before scheduling.
 
 ## Media
 
-Images and files can be attached in the composer (drag & drop, paste, or an Attach button). They upload
-to a [Blossom](https://github.com/hzrd149/blossom) media server, authorized by a signed kind-24242 event
-(so uploads are still gated by the posting account's signer, not a server-held secret), and the
-resulting URL is inserted into the post.
+Images, videos and other files can be attached in the composer (drag & drop, paste, or an Attach button)
+or by an agent. They upload to [Blossom](https://github.com/hzrd149/blossom) media servers (the account's
+own setting, its published kind 10063 list, or a default), authorized by a signed kind-24242 event
+(so uploads are still gated by the posting account's signer, not a server-held secret). Location and
+camera metadata is removed first. The URL is inserted into the post, and the signed event describes the
+file in a NIP-92 `imeta` tag, with an optional description for people who cannot see it.
 
 ## Automation (MCP)
 

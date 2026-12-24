@@ -89,11 +89,12 @@ class NostrAuthPermissionsTest < ActiveSupport::TestCase
 
   # A phone camera starts struggling well before the QR spec's limit. 632
   # characters (QR version 28, 129x129 modules) was already unscannable in
-  # practice; this keeps the whole pairing URI comfortably below that.
+  # practice; this keeps the whole pairing URI comfortably below that. The code
+  # grows in steps: 536 to 593 characters are all version 26, 121x121 modules.
   def test_the_pairing_uri_stays_scannable
     uri = Nostr::AuthService.new.generate_connect_uri[:uri]
 
-    assert_operator uri.length, :<, 560, "pairing QR is getting too dense to scan"
+    assert_operator uri.length, :<, 570, "pairing QR is getting too dense to scan"
   end
 
   # `,` and `:` are left unencoded to save ~50 characters of %2C/%3A. They are

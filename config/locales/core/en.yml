@@ -188,7 +188,14 @@ en:
         refresh: Refresh from Relays
       language:
         title: Language
-        help: "Copying a note's text is always available on its page. X is optional."
+        help: "The language of the interface. Your posts are not translated."
+        save: Save
+      time_format:
+        title: Time format
+        help: "12-hour or 24-hour applies to every time you see or pick. Automatic depends on the language; in English it uses both."
+        automatic: Automatic
+        h12: 12-hour
+        h24: 24-hour
         save: Save
       event_viewer:
         title: Event Viewer
@@ -211,6 +218,7 @@ en:
         save: Save Relays
     update:
       language_updated: Language updated.
+      time_format_updated: Time format updated.
       event_viewer_updated: Event viewer updated.
       x_share_updated: Sharing settings updated.
       custom_relays_updated: Custom relays updated.

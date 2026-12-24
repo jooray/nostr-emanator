@@ -13,12 +13,13 @@
 //   * PNG stays lossless PNG (screenshots, line art, transparency), resized only.
 //   * Every other still image becomes `photo_format` ("jpeg" | "webp") at
 //     `quality`, flattened onto white when the target is JPEG.
-//   * GIF (may be animated), SVG, video, audio and PDFs are never touched.
-//   * Anything the browser cannot decode (HEIC in most browsers) is sent as is.
+//   * GIF (may be animated), video, audio and PDFs are never touched here.
+//   * Anything the browser cannot decode (HEIC outside Safari) is sent as is, and
+//     the server refuses it with a message saying what to do.
 //   * A PNG that comes out larger without being resized keeps its original
 //     bytes. A JPEG never does: its metadata is the reason to re-encode.
 
-const DECODABLE = /^image\/(jpeg|png|webp|avif|bmp)$/
+const DECODABLE = /^image\/(jpeg|png|webp|avif|bmp|heic|heif)$/
 
 export function shouldShrink(file, prefs) {
   return !!(prefs && prefs.compress && DECODABLE.test(file.type))

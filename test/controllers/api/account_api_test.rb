@@ -42,6 +42,26 @@ class AccountApiTest < ActionDispatch::IntegrationTest
                    "video_compress" => true, "video_resolution" => 720, "video_quality" => "small" }, media)
   end
 
+  def test_time_format_is_unset_by_default_and_changes_through_the_api
+    api_get "/api/v1/me"
+    assert json.dig("user", "settings").key?("time_format")
+    assert_nil json.dig("user", "settings", "time_format")
+
+    api_patch "/api/v1/me", params: { time_format: "24" }
+    assert_response :success
+    assert_equal "24", json.dig("user", "settings", "time_format")
+    assert_equal "24", @user.reload.time_format
+
+    api_patch "/api/v1/me", params: { x_share: true }
+    assert_equal "24", @user.reload.time_format
+
+    api_patch "/api/v1/me", params: { time_format: "24h" }
+    assert_equal "24", @user.reload.time_format, "an unknown value leaves the choice alone"
+
+    api_patch "/api/v1/me", params: { time_format: nil }
+    assert_nil @user.reload.time_format
+  end
+
   def test_sharing_settings_are_off_by_default_and_toggle_through_the_api
     api_get "/api/v1/me"
     %w[x facebook linkedin].each { |network| assert_equal false, json.dig("user", "settings", "#{network}_share") }

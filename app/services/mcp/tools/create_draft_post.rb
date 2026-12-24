@@ -3,6 +3,8 @@
 module Mcp
   module Tools
     class CreateDraftPost < Base
+      include MediaAttachments
+
       def self.description
         <<~DESC.strip
           Create a new draft post for one of the user's accounts. Optionally attach a
@@ -21,7 +23,8 @@ module Mcp
           required: %w[account_id content],
           properties: {
             account_id: { type: "integer", description: "Account to draft the post under." },
-            content: { type: "string", description: "Post text content." },
+            content: { type: "string", description: "Post text content. May be empty when media is given." },
+            media: MediaAttachments::SCHEMA,
             scheduled_at: { type: "string", description: "Optional ISO8601 suggested time; stored on the draft for the user to confirm." }
           }
         }
@@ -29,12 +32,12 @@ module Mcp
 
       def call
         account = find_user_account!(args[:account_id])
-        content = args[:content].to_s
+        content, alts = attach_media(args[:content].to_s, {})
         raise InvalidParams, "content required" if content.strip.empty?
 
         scheduled_at = fetch_time(:scheduled_at, default: nil)
 
-        post = account.posts.build(content: content, status: :draft, scheduled_at: scheduled_at)
+        post = account.posts.build(content: content, media_alts: alts, status: :draft, scheduled_at: scheduled_at)
         raise AppError, post.errors.full_messages.join(", ") unless post.save
 
         {

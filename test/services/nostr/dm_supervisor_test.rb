@@ -166,6 +166,63 @@ class NostrDmSupervisorTest < ActiveSupport::TestCase
     assert relay_messages_of("REQ").any?, "authenticating must be followed by subscribing"
   end
 
+  # Several relays offer a NIP-42 challenge to everyone on connect and then serve
+  # the subscription anyway (pyramid.fiatjaf.com, nostr.bitcoiner.social). Hanging
+  # up on it meant a reconnect every 15 seconds, all day.
+  def test_an_optional_auth_challenge_does_not_drop_the_subscription
+    wrap = gift_wrap_for(@account.pubkey_hex)
+    url = with_relay(on_connect: ->(socket) { send_text(socket, [ "AUTH", "optional" ].to_json) }) do |socket, message|
+      next unless message[0] == "REQ"
+
+      send_text(socket, [ "AUTH", "optional" ].to_json)
+      send_text(socket, [ "EVENT", message[1], wrap ].to_json)
+    end
+
+    run_supervisor(url, until_condition: -> { @account.gift_wraps.any? }, timeout: 3)
+
+    assert_equal [ wrap["id"] ], @account.gift_wraps.pluck(:wrap_id)
+    assert_equal 1, relay_handshakes.size
+    assert_empty relay_messages_of("AUTH"), "an offer is not a reason to ask the signer"
+  end
+
+  # Relays cap concurrent subscriptions per socket (primal at 20) and drop the
+  # rest with a NOTICE, so with many accounts some silently received nothing.
+  def test_accounts_on_one_relay_share_a_single_subscription
+    other = messaging_account
+    wraps = [ gift_wrap_for(@account.pubkey_hex), gift_wrap_for(other.pubkey_hex) ]
+    url = relay_serving(wraps)
+
+    run_supervisor(url, until_condition: -> { GiftWrap.count == 2 })
+
+    reqs = relay_messages_of("REQ")
+    assert_equal 1, reqs.size
+    assert_equal [ @account.pubkey_hex, other.pubkey_hex ].sort, reqs.first[2]["#p"].sort
+    assert_equal [ wraps[0]["id"] ], @account.gift_wraps.pluck(:wrap_id)
+    assert_equal [ wraps[1]["id"] ], other.gift_wraps.pluck(:wrap_id)
+  end
+
+  # An account that never got a message reads back 180 days. In a shared REQ that
+  # would replay the history of all the others on every reconnect.
+  def test_an_account_far_behind_does_not_widen_the_others
+    messaging_account
+    DmSyncState.for_account(@account).observe_wrap!(1.hour.ago)
+
+    run_supervisor(relay_serving([]), until_condition: -> { relay_messages_of("REQ").size == 2 })
+
+    sinces = relay_messages_of("REQ").to_h { |req| [ req[2]["#p"], req[2]["since"] ] }
+    assert_operator sinces[[ @account.pubkey_hex ]], :>, 4.days.ago.to_i
+    assert_equal 2, sinces.size
+  end
+
+  def test_the_wait_between_reconnects_grows_to_minutes
+    supervisor = Nostr::DmSupervisor.new
+    supervisor.define_singleton_method(:sleep_quietly) { |_| nil }
+
+    waits = 12.times.each_with_object([ 1 ]) { |_, seen| seen << supervisor.send(:sleep_backoff, seen.last) }
+
+    assert_equal 5.minutes.to_i, waits.last
+  end
+
   # Auth binds a socket to one pubkey, so those connections cannot be shared;
   # relays that do not demand it share one socket per relay.
   def test_connection_keys_separate_authenticated_relays_but_share_plain_ones

@@ -33,10 +33,12 @@ class BlossomUploadJob < ApplicationJob
     progress = ->(_stage, message) { upload.progress(message) }
     service = Nostr::BlossomUploaderService.new(upload.account, progress: progress)
 
-    File.open(path, "rb") do |io|
-      url = service.upload(io: io, filename: upload.filename, content_type: upload.content_type)
-      upload.complete!(url)
-    end
+    # What is hashed, signed and sent is the cleaned file, never the original.
+    media = Media::Preparer.new(path).call
+    upload.prepared!(media)
+    upload.complete!(service.upload(path: path, media: media))
+  rescue Media::Preparer::Rejected => e
+    upload&.fail!(e.message)
   rescue Nostr::BlossomUploaderService::SigningError => e
     Rails.logger.warn("BlossomUploadJob #{upload_id}: signing failed: #{e.message}")
     upload&.fail!(I18n.t("blossom_uploads.errors.signing_failed"))

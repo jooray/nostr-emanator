@@ -17,10 +17,11 @@ module Security
   # private, link-local — which includes the cloud metadata endpoint — CGNAT,
   # multicast or otherwise reserved range).
   #
-  # This is a check-at-use-time guard, not a pinned-socket implementation: a DNS
-  # rebind between validation and connect is still theoretically possible. It
-  # closes the practical attack (pointing a setting at an internal host) without
-  # rewriting the HTTP/WebSocket stacks.
+  # `validate!` is a check-at-use-time guard, not a pinned-socket implementation:
+  # a DNS rebind between validation and connect is still theoretically possible.
+  # It closes the practical attack (pointing a setting at an internal host)
+  # without rewriting the HTTP/WebSocket stacks. Where the client can connect to
+  # given addresses (HTTPX), use `public_addresses!`, which closes that gap too.
   module UrlGuard
     class UnsafeUrlError < StandardError; end
 
@@ -59,17 +60,26 @@ module Security
     # show the user.
     def validate!(url, schemes:)
       uri = parse(url, schemes)
+      check_addresses!(uri) unless private_networks_allowed?
+      uri
+    end
 
-      return uri if private_networks_allowed?
+    # The addresses to connect to, every one of them checked. nil
+    # where private networks are allowed: the client then resolves by itself.
+    def public_addresses!(url, schemes:)
+      uri = parse(url, schemes)
+      return if private_networks_allowed?
 
-      addresses = resolve(uri.host)
+      check_addresses!(uri)
+    end
+
+    def check_addresses!(uri)
+      addresses = resolve(uri.hostname)
       addresses.each do |address|
         if blocked?(address)
           raise UnsafeUrlError, I18n.t("security.url_guard.non_public", host: uri.host, address: address)
         end
       end
-
-      uri
     end
 
     def safe?(url, schemes:)

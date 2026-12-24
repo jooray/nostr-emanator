@@ -119,8 +119,12 @@ export default class extends Controller {
       file = await this.shrink(key, file, videoMode)
       const data = await this.send(key, file)
       this.track(key, { message: t("js.blossom_upload.uploading"), percent: null })
-      const url = await this.pollUntilDone(key, data.status_url || `/blossom_uploads/${data.id}`)
-      this.insertAtCursor(url)
+      const done = await this.pollUntilDone(key, data.status_url || `/blossom_uploads/${data.id}`)
+      // The preview shows where the file is, and needs that before the URL.
+      this.dispatch("attached", {
+        detail: { url: done.url, servers: done.servers, skipped: done.skipped_servers, metadataRemoved: done.metadata_removed }
+      })
+      this.insertAtCursor(done.url)
       this.track(key, { message: t("js.blossom_upload.attached"), percent: 100, state: "done" })
       setTimeout(() => this.untrack(key), 4000)
     } catch (error) {
@@ -239,7 +243,7 @@ export default class extends Controller {
       if (!response.ok) throw new Error(t("js.blossom_upload.status_unreadable", { status: response.status }))
       const data = await response.json()
 
-      if (data.status === "completed") return data.url
+      if (data.status === "completed") return data
       if (data.status === "failed") throw new Error(data.error || t("js.blossom_upload.failed"))
 
       this.track(key, { message: data.step || t("js.blossom_upload.uploading"), percent: null })
@@ -296,7 +300,7 @@ export default class extends Controller {
       const head = el("div", "flex items-baseline gap-3 text-xs")
       head.append(
         el("span", "min-w-0 truncate font-medium text-gray-700 dark:text-gray-200", row.name),
-        el("span", `ml-auto shrink-0 text-right ${failed ? "text-red-600 dark:text-red-400" : "text-gray-500 dark:text-gray-400"}`, row.message)
+        el("span", "ml-auto shrink-0 text-right text-gray-500 dark:text-gray-400", failed ? "" : row.message)
       )
       if (failed) {
         const close = el("button", "shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer", "×")
@@ -307,6 +311,8 @@ export default class extends Controller {
         head.append(close)
       }
       item.append(head)
+      // An explanation can be long, so it gets its own lines and wraps.
+      if (failed) item.append(el("p", "mt-1 text-xs text-red-600 dark:text-red-400 break-words", row.message))
 
       if (!failed) {
         const track = el("div", "mt-1.5 h-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700")

@@ -14,29 +14,30 @@ class BlossomUploadJobTest < ActiveSupport::TestCase
   end
 
   def test_successful_upload_completes_and_removes_the_staged_file
-    upload = staged_upload(contents: "png-bytes")
+    upload = staged_upload
     path = upload.file_path
 
-    with_uploader(->(_io, _filename, _ct) { "https://blossom.example/abc.png" }) do
+    with_uploader(->(_media) { "https://blossom.example/abc.png" }) do
       BlossomUploadJob.perform_now(upload.id)
     end
 
     upload.reload
     assert_equal "completed", upload.status
     assert_equal "https://blossom.example/abc.png", upload.url
+    assert_equal [ 3, 2, true ], [ upload.width, upload.height, upload.metadata_removed ]
     assert_nil upload.file_path
     refute File.exist?(path), "staged file should be cleaned up"
   end
 
   def test_one_failing_file_does_not_affect_the_others
     ok_first = staged_upload(filename: "a.png")
-    boom = staged_upload(filename: "b.png")
+    boom = staged_upload(filename: "b.png", contents: MediaSamples.png(width: 7))
     ok_last = staged_upload(filename: "c.png")
 
-    uploader = lambda do |_io, filename, _ct|
-      raise Nostr::BlossomUploaderService::UploadError, "server said no" if filename == "b.png"
+    uploader = lambda do |media|
+      raise Nostr::BlossomUploaderService::UploadError, "server said no" if media.width == 7
 
-      "https://blossom.example/#{filename}"
+      "https://blossom.example/ok.png"
     end
 
     with_uploader(uploader) do
@@ -44,7 +45,7 @@ class BlossomUploadJobTest < ActiveSupport::TestCase
     end
 
     assert_equal "completed", ok_first.reload.status
-    assert_equal "https://blossom.example/a.png", ok_first.url
+    assert_equal "https://blossom.example/ok.png", ok_first.url
 
     assert_equal "failed", boom.reload.status
     assert_equal "server said no", boom.error
@@ -52,13 +53,13 @@ class BlossomUploadJobTest < ActiveSupport::TestCase
 
     # The upload queued *after* the failure still runs and succeeds.
     assert_equal "completed", ok_last.reload.status
-    assert_equal "https://blossom.example/c.png", ok_last.url
+    assert_equal "https://blossom.example/ok.png", ok_last.url
   end
 
   def test_signing_failure_reports_an_actionable_error
     upload = staged_upload
 
-    uploader = lambda do |_io, _filename, _ct|
+    uploader = lambda do |_media|
       raise Nostr::BlossomUploaderService::SigningError, "Signing timed out or was rejected"
     end
 
@@ -89,9 +90,36 @@ class BlossomUploadJobTest < ActiveSupport::TestCase
     assert_equal "failed", upload.reload.status
   end
 
+  def test_a_damaged_file_is_refused_without_asking_the_signer
+    upload = staged_upload(contents: MediaSamples.png.byteslice(0, 40))
+
+    with_uploader(->(_media) { flunk "must not be uploaded" }) { BlossomUploadJob.perform_now(upload.id) }
+
+    assert_equal "failed", upload.reload.status
+    assert_match(/damaged/, upload.error)
+  end
+
+  def test_sweeping_keeps_completed_rows_and_removes_forgotten_files
+    done = staged_upload
+    abandoned = staged_upload
+    path = abandoned.file_path
+    done.complete!(Nostr::BlossomUploaderService::Result.new(url: "https://a.example/x.png", locations: [], skipped: []))
+    BlossomUpload.update_all(created_at: 1.year.ago)
+    orphan = BlossomUpload.staging_dir.join("orphan.clean").to_s
+    File.write(orphan, "x")
+    File.utime(1.day.ago.to_time, 1.day.ago.to_time, orphan)
+
+    SweepStuckRecordsJob.perform_now
+
+    assert BlossomUpload.exists?(done.id), "imeta tags are built from completed rows"
+    refute BlossomUpload.exists?(abandoned.id)
+    refute File.exist?(path)
+    refute File.exist?(orphan)
+  end
+
   private
 
-  def staged_upload(filename: "photo.png", contents: "bytes", content_type: "image/png")
+  def staged_upload(filename: "photo.png", contents: MediaSamples.png, content_type: "image/png")
     account = build_account
     upload = BlossomUpload.create!(
       user: account.user,
@@ -108,11 +136,14 @@ class BlossomUploadJobTest < ActiveSupport::TestCase
   end
 
   # Stubs Nostr::BlossomUploaderService with a double whose #upload delegates to
-  # `impl.call(io, filename, content_type)`.
+  # `impl.call(media)`.
   def with_uploader(impl, &block)
     service = Object.new
-    service.define_singleton_method(:upload) do |io:, filename:, content_type:|
-      impl.call(io, filename, content_type)
+    service.define_singleton_method(:upload) do |path:, media:|
+      raise "not the cleaned file" unless Digest::SHA256.file(path).hexdigest == media.sha256
+
+      url = impl.call(media)
+      Nostr::BlossomUploaderService::Result.new(url: url, locations: [ { "server" => "https://blossom.example", "url" => url } ], skipped: [])
     end
     stub_class_method(Nostr::BlossomUploaderService, :new, ->(*_a, **_k) { service }, &block)
   end

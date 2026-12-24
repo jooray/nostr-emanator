@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :conversations, dependent: :destroy
   has_many :messages, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
+  has_many :blossom_uploads, dependent: :delete_all
 
   validates :npub, presence: true, uniqueness: true
   validates :pubkey_hex, presence: true, uniqueness: true
@@ -50,6 +51,22 @@ class User < ApplicationRecord
 
   def timezone=(value)
     self.settings = (settings || {}).merge("timezone" => value)
+  end
+
+  # The clock the user reads: "12" (AM/PM) or "24". nil means "not chosen", and
+  # then everything looks as it did before the setting existed: the pickers and
+  # the times formatted in the browser follow the interface language.
+  TIME_FORMATS = %w[12 24].freeze
+
+  def time_format
+    value = settings&.dig("time_format")
+    value if TIME_FORMATS.include?(value)
+  end
+
+  def time_format=(value)
+    value = value.to_s
+    value = nil unless TIME_FORMATS.include?(value)
+    self.settings = (settings || {}).merge("time_format" => value)
   end
 
   def event_viewer

@@ -15,7 +15,8 @@ es:
         reencode: Vídeo recodificado
         reencode_help: Subir siempre el MP4 convertido
         original: Vídeo original
-        original_help: Subir el archivo sin cambios, con sus metadatos
+        original_help: "Subir imagen y sonido sin cambios, pero sin la ubicación ni los datos de la cámara"
+        original_uncleaned_help: "Subir el archivo sin cambios, incluidos la ubicación y los datos de la cámara si los tiene"
         cancel: No subir
       errors_prevented:
         one: "%{count} error impidió guardar esta publicación:"
@@ -24,7 +25,10 @@ es:
       content: Contenido
       attach: Adjuntar
       reply_placeholder: Escribe tu respuesta…
-      content_placeholder: "¿Qué estás pensando? (arrastra y suelta o pega imágenes para adjuntarlas)"
+      content_placeholder: "¿Qué estás pensando? (arrastra o pega imágenes y vídeos para adjuntarlos)"
+      media_public: "Los archivos adjuntos van a servidores multimedia públicos al momento, antes de publicar la nota. Cualquiera con el enlace puede abrirlos, y quitarlos de la publicación no los borra del servidor."
+      media_cleaned: "Antes de subirlos eliminamos la ubicación y los datos de la cámara de fotos y vídeos."
+      media_cleaned_photos: "Antes de subirlos eliminamos la ubicación y los datos de la cámara de las fotos, pero no de los vídeos."
       cancel: Cancelar
       sign_publish_reply: Firmar y publicar respuesta
       save_schedule: Guardar y programar
@@ -263,7 +267,7 @@ es:
   calendar:
     index:
       page_title: Calendario
-      month_format: "%B %Y"
+      month_names: [enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre]
       post_count:
         one: "%{count} publicación"
         other: "%{count} publicaciones"
@@ -328,16 +332,13 @@ es:
   ai_assist:
     rate_limited: "Se alcanzó el límite de solicitudes a la IA: espera un poco antes de volver a intentarlo."
   blossom_uploads:
-    allowed_types: imágenes, vídeo, audio o PDF
+    allowed_types: "JPEG, PNG, GIF, WebP, MP4, MOV, WebM, audio o PDF"
     steps:
       queued: En cola…
       preparing: Preparando…
       approve: Aprueba la subida en tu app de firma…
-      approve_attempt:
-        one: "Aprueba la subida en tu app de firma (%{attempt} de %{count})…"
-        other: "Aprueba la subida en tu app de firma (%{attempt} de %{count})…"
       uploading: Subiendo al servidor multimedia…
-      media_fallback: "Endpoint multimedia no disponible: reintentando con el endpoint estándar"
+      mirroring: "Copiando a tus otros servidores multimedia…"
     errors:
       no_file: No se proporcionó ningún archivo
       no_signer: Esta cuenta no tiene ningún firmante vinculado
@@ -351,11 +352,14 @@ es:
       signing_failed: Se agotó el tiempo de firma o se rechazó la solicitud. Apruébala en tu app de firma e inténtalo de nuevo.
       unexpected: La subida falló de forma inesperada. Inténtalo de nuevo.
       account_no_signer: La cuenta no tiene ningún firmante vinculado
-      empty_file: Archivo vacío
+      heif: "%{filename} es una imagen HEIC o AVIF, y la mayoría de los clientes de Nostr no la muestran. Guárdala como JPEG y vuelve a adjuntarla."
+      type_unknown: "Este tipo de archivo no se puede adjuntar (permitidos: %{types})"
+      damaged: "El archivo está dañado o incompleto y no se pudo eliminar la ubicación. No se ha subido nada."
+      no_servers: "Esta cuenta no tiene ningún servidor multimedia configurado"
       unreachable: "No se pudo contactar con el servidor Blossom: %{error}"
       http_failed: "Falló la subida a Blossom (HTTP %{status}): %{reason}"
-      missing_url: La respuesta de Blossom no incluye la URL
-      invalid_response: "Respuesta de Blossom no válida: %{error}"
+      hash_mismatch: "El servidor multimedia guardó un archivo distinto del enviado"
+      invalid_response: "No se pudo leer la respuesta del servidor multimedia"
       server_rejected: "El servidor multimedia lo rechazó: %{error}"
       generic_rejection: el servidor multimedia rechazó la subida
   activerecord:
@@ -391,6 +395,12 @@ es:
       request_failed: "Falló la solicitud (%{status})"
     markdown_editor:
       placeholder: Escribe aquí tu contenido…
+    media_preview:
+      alt_placeholder: "Descríbelo para quien no pueda verlo"
+      remove: "Quitar"
+      stored_on: "Guardado en %{servers}"
+      not_on: "No guardado en %{servers}"
+      metadata_kept: "No se pudieron eliminar la ubicación ni los datos de la cámara de este archivo."
     blossom_upload:
       uploading: Subiendo al servidor de medios…
       preparing: Preparando…

@@ -19,6 +19,8 @@ Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self
     policy.img_src      :self, :https, :data
+    # The composer previews videos straight from the media servers.
+    policy.media_src    :self, :https
     policy.font_src     :self
     policy.object_src   :none
     policy.script_src   :self

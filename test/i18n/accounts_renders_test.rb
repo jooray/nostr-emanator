@@ -73,7 +73,7 @@ class AccountsRendersTest < ActionDispatch::IntegrationTest
     get edit_account_path(account)
     assert_response :success
     assert_match "Writing Personality", response.body
-    assert_match "Leave blank to use the default", response.body
+    assert_match(/Leave blank to use the account.{1,6}s own published list/, response.body)
     assert_select "code.font-mono", Account.default_blossom_server
   end
 

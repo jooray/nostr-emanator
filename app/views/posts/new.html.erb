@@ -40,9 +40,9 @@
         <label for="ai_prompt" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
           <%= t(".prompt") %>
         </label>
-        <div class="flex gap-3">
+        <div class="flex flex-wrap gap-3">
           <input type="text" id="ai_prompt" name="prompt"
-                 class="flex-1 rounded-lg border border-gray-200 dark:border-[color:var(--color-rule-dark)] bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-4 py-2 text-sm placeholder-gray-400 dark:placeholder-gray-500"
+                 class="min-w-0 flex-1 basis-56 rounded-lg border border-gray-200 dark:border-[color:var(--color-rule-dark)] bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-4 py-2 text-sm placeholder-gray-400 dark:placeholder-gray-500"
                  placeholder="<%= t(".prompt_placeholder") %>">
           <button type="button"
                   class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-sm transition-colors"
@@ -59,9 +59,9 @@
 
     <!-- Refine Section (shown after generation completes) -->
     <div class="mt-4 hidden" data-content-builder-target="refineSection">
-      <div class="flex gap-3">
+      <div class="flex flex-wrap gap-3">
         <input type="text" name="user_prompt"
-               class="flex-1 rounded-lg border border-gray-200 dark:border-[color:var(--color-rule-dark)] bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-4 py-2 text-sm placeholder-gray-400 dark:placeholder-gray-500"
+               class="min-w-0 flex-1 basis-56 rounded-lg border border-gray-200 dark:border-[color:var(--color-rule-dark)] bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 px-4 py-2 text-sm placeholder-gray-400 dark:placeholder-gray-500"
                placeholder="<%= t(".refine_placeholder") %>"
                data-content-builder-target="refineInput">
         <button type="button"

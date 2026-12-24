@@ -15,7 +15,8 @@ sk:
         reencode: Prekódované video
         reencode_help: Vždy nahrať skonvertované MP4
         original: Pôvodné video
-        original_help: Nahrať súbor bez zmeny, aj s metadátami
+        original_help: "Nahrať obraz a zvuk bez zmeny, len bez polohy a údajov o fotoaparáte"
+        original_uncleaned_help: "Nahrať súbor bez zmeny, aj s polohou a údajmi o fotoaparáte, ak ich obsahuje"
         cancel: Nenahrávať
       errors_prevented:
         one: "Uloženiu tohto príspevku zabránila %{count} chyba:"
@@ -26,7 +27,10 @@ sk:
       content: Obsah
       attach: Priložiť
       reply_placeholder: Napíš svoju odpoveď...
-      content_placeholder: Čo máš na mysli? (obrázky priložíš pretiahnutím alebo vložením)
+      content_placeholder: "Čo máš na mysli? (obrázky a videá priložíš pretiahnutím alebo vložením)"
+      media_public: "Priložené súbory idú na verejné mediálne servery hneď, ešte pred zverejnením príspevku. Otvorí ich každý, kto má odkaz, a odstránením z príspevku sa zo servera nezmažú."
+      media_cleaned: "Polohu a údaje o fotoaparáte z fotiek a videí najprv odstránime."
+      media_cleaned_photos: "Polohu a údaje o fotoaparáte najprv odstránime z fotiek, z videí nie."
       cancel: Zrušiť
       sign_publish_reply: Podpísať a zverejniť odpoveď
       save_schedule: Uložiť a naplánovať
@@ -295,7 +299,8 @@ sk:
   calendar:
     index:
       page_title: Kalendár
-      month_format: "%B %Y"
+      # Nominative: the names in rails-i18n are genitive ("23. decembra"), wrong on their own.
+      month_names: [január, február, marec, apríl, máj, jún, júl, august, september, október, november, december]
       post_count:
         one: "%{count} príspevok"
         few: "%{count} príspevky"
@@ -378,18 +383,13 @@ sk:
   ai_assist:
     rate_limited: Dosiahnutý limit požiadaviek na AI. Počkaj chvíľu a skús to znova.
   blossom_uploads:
-    allowed_types: obrázky, video, audio alebo PDF
+    allowed_types: "JPEG, PNG, GIF, WebP, MP4, MOV, WebM, zvuk alebo PDF"
     steps:
       queued: V rade…
       preparing: Pripravuje sa…
       approve: Schváľ nahrávanie v podpisovej aplikácii…
-      approve_attempt:
-        one: Schváľ nahrávanie v podpisovej aplikácii (%{attempt} z %{count})…
-        few: Schváľ nahrávanie v podpisovej aplikácii (%{attempt} z %{count})…
-        many: Schváľ nahrávanie v podpisovej aplikácii (%{attempt} z %{count})…
-        other: Schváľ nahrávanie v podpisovej aplikácii (%{attempt} z %{count})…
       uploading: Nahráva sa na mediálny server…
-      media_fallback: "Endpoint pre médiá nie je dostupný: skúša sa štandardný endpoint"
+      mirroring: "Kopíruje sa na tvoje ďalšie mediálne servery…"
     errors:
       no_file: Nebol poskytnutý žiadny súbor
       no_signer: Tento účet nemá spárovaný podpisovač
@@ -403,11 +403,14 @@ sk:
       signing_failed: Podpisovaniu vypršal čas alebo bolo zamietnuté. Schváľ žiadosť v podpisovej aplikácii a skús to znova.
       unexpected: Nahrávanie neočakávane zlyhalo. Skús to znova.
       account_no_signer: Účet nemá spárovaný podpisovač
-      empty_file: Prázdny súbor
+      heif: "%{filename} je obrázok HEIC alebo AVIF a ten väčšina Nostr klientov nezobrazí. Ulož ho ako JPEG a prilož znova."
+      type_unknown: "Tento typ súboru sa nedá priložiť (povolené: %{types})"
+      damaged: "Súbor je poškodený alebo neúplný, preto sa z neho nedala odstrániť poloha. Nič sa nenahralo."
+      no_servers: "Tento účet nemá nastavený žiadny mediálny server"
       unreachable: "Blossom server nedostupný: %{error}"
       http_failed: "Nahrávanie na Blossom zlyhalo (HTTP %{status}): %{reason}"
-      missing_url: Odpoveď z Blossom neobsahuje url
-      invalid_response: "Neplatná odpoveď z Blossom: %{error}"
+      hash_mismatch: "Mediálny server uložil iný súbor, než sme poslali"
+      invalid_response: "Odpoveď mediálneho servera sa nedá prečítať"
       server_rejected: "Mediálny server odmietol: %{error}"
       generic_rejection: mediálny server odmietol nahrávanie
   activerecord:
@@ -445,6 +448,12 @@ sk:
       request_failed: Žiadosť zlyhala (%{status})
     markdown_editor:
       placeholder: Sem napíš svoj obsah...
+    media_preview:
+      alt_placeholder: Popis pre ľudí, ktorí to nevidia
+      remove: "Odstrániť"
+      stored_on: "Uložené na %{servers}"
+      not_on: "Neuložené na %{servers}"
+      metadata_kept: "Polohu a údaje o fotoaparáte sa z tohto súboru nepodarilo odstrániť."
     blossom_upload:
       uploading: Nahráva sa na mediálny server…
       preparing: Pripravujem…

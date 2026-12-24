@@ -1,18 +1,32 @@
 # frozen_string_literal: true
 
-# Tracks one media upload to a Blossom server (C6). The bytes are staged on
-# local disk by BlossomUploadsController, the actual signing + HTTP PUT happens
-# in BlossomUploadJob, and the browser polls this row for progress.
+# Tracks one media upload to Blossom servers (C6). The bytes are staged on
+# local disk by BlossomUploadIntake, the actual signing + HTTP PUT happens in
+# BlossomUploadJob, and the client polls this row for progress.
+#
+# A completed row stays: Nostr::MediaTags builds a post's NIP-92 imeta tags from
+# it when the post is signed.
 class BlossomUpload < ApplicationRecord
+  attribute :locations, :json, default: -> { [] }
+  attribute :skipped_servers, :json, default: -> { [] }
+
+  LIMITS = Rails.application.config_for(:emanator).fetch(:blossom)
+
   # M5: hard limits enforced before the request body is ever read into memory.
-  # Just under nginx's client_max_body_size (100M), which also has to fit the
+  # Must stay under nginx's client_max_body_size, which also has to fit the
   # multipart framing. A video this size or smaller may go up unconverted.
-  MAX_BYTES = 99.megabytes
+  MAX_BYTES = LIMITS.fetch(:max_upload_mb).megabytes
+  # Images are cleaned in memory, so they get a lower limit of their own.
+  MAX_IMAGE_BYTES = LIMITS.fetch(:max_image_mb).megabytes
+  # Bytes one user may have waiting on our disk at a time.
+  MAX_PENDING_BYTES = LIMITS.fetch(:max_pending_mb).megabytes
+
+  MAX_ALT_LENGTH = 1_000
   ALLOWED_CONTENT_TYPES = %w[application/pdf].freeze
   ALLOWED_CONTENT_TYPE_PREFIXES = %w[image/ video/ audio/].freeze
 
-  # Rows (and their staged tempfiles) are disposable once the browser has read
-  # the result; anything older than this is swept.
+  # Failed and abandoned rows are disposable once the client has read the
+  # result; anything older than this is swept, staged files included.
   RETENTION = 6.hours
 
   STATUSES = %w[pending signing uploading completed failed].freeze
@@ -39,13 +53,23 @@ class BlossomUpload < ApplicationRecord
   # a row that never moves.
   STUCK_AFTER = 6.minutes
 
-  scope :stale, -> { where(created_at: ...RETENTION.ago) }
+  scope :completed, -> { where(status: "completed") }
+  scope :unfinished, -> { where.not(status: %w[completed failed]) }
+  scope :stale, -> { where.not(status: "completed").where(created_at: ...RETENTION.ago) }
 
-  # Cheap opportunistic cleanup, called when a new upload starts.
+  normalizes :alt, with: ->(alt) { alt.to_s.squish.truncate(MAX_ALT_LENGTH).presence }
+
+  # Called when a new upload starts and by SweepStuckRecordsJob.
   def self.sweep_stale!
     stale.find_each do |upload|
       upload.purge_file!
       upload.destroy
+    end
+    # Files whose row is gone, or a half-written copy left by a killed process.
+    Dir.glob(staging_dir.join("*")).each do |path|
+      File.delete(path) if File.mtime(path) < RETENTION.ago
+    rescue Errno::ENOENT
+      next
     end
   end
 
@@ -96,13 +120,21 @@ class BlossomUpload < ApplicationRecord
     update!(status: "uploading", step: step)
   end
 
-  def complete!(url)
-    update!(status: "completed", url: url, step: nil, error: nil, finished_at: Time.current)
+  # `result` is a Nostr::BlossomUploaderService::Result.
+  def complete!(result)
+    update!(status: "completed", url: result.url, locations: result.locations,
+            skipped_servers: result.skipped, step: nil, error: nil, finished_at: Time.current)
     purge_file!
   end
 
+  # What the cleaning step found out about the file (Media::Preparer::Result).
+  def prepared!(media)
+    update!(content_type: media.type, byte_size: media.size, sha256: media.sha256,
+            width: media.width, height: media.height, metadata_removed: media.metadata_removed)
+  end
+
   def fail!(message)
-    update!(status: "failed", error: message.to_s.truncate(500), step: nil, finished_at: Time.current)
+    update!(status: "failed", error: message.to_s.truncate(250), step: nil, finished_at: Time.current)
     purge_file!
   end
 
@@ -123,7 +155,16 @@ class BlossomUpload < ApplicationRecord
       step: step,
       url: url,
       error: error,
-      filename: filename
-    }
+      filename: filename,
+      servers: hosts(locations),
+      skipped_servers: hosts(skipped_servers),
+      metadata_removed: metadata_removed
+    }.merge(completed? ? { imeta: Nostr::MediaTags.imeta(self) } : {})
+  end
+
+  private
+
+  def hosts(entries)
+    Array(entries).map { |entry| URI.parse(entry["server"]).host }
   end
 end

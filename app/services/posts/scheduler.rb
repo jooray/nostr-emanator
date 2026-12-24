@@ -42,6 +42,7 @@ module Posts
         kind: post.event_kind,
         pubkey: post.account.pubkey_hex,
         created_at: post.scheduled_at,
+        extra_tags: post.media_tags,
         # Scheduling is user-initiated and happens once; if a quoted note's author
         # is not already cached this is the last chance to look it up.
         allow_fetch: true

@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { locale } from "../lib/i18n"
 
 export default class extends Controller {
-  static values = { zone: String }
+  static values = { zone: String, hours: String }
 
   connect() {
     this.reportZone()
@@ -70,10 +70,22 @@ export default class extends Controller {
     const options = this.optionsForFormat(format)
 
     try {
-      el.textContent = new Intl.DateTimeFormat(locale(), options).format(date)
+      el.textContent = new Intl.DateTimeFormat(locale(), this.withClock(options))
+        .formatToParts(date)
+        // "AM"/"PM" as the server and the date picker write it, not "dop." or "a. m."
+        .map(({ type, value }) => type === "dayPeriod" && this.hoursValue === "12" ? (date.getHours() < 12 ? "AM" : "PM") : value)
+        .join("")
     } catch {
       // Keep the server-rendered fallback
     }
+  }
+
+  // The clock from Settings → Time format; without one the language decides.
+  withClock(options) {
+    if (!options.hour) return options
+    if (this.hoursValue === "24") return { ...options, hour: "2-digit", hourCycle: "h23" }
+    if (this.hoursValue === "12") return { ...options, hourCycle: "h12" }
+    return options
   }
 
   optionsForFormat(format) {

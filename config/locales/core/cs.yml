@@ -198,7 +198,14 @@ cs:
         refresh: Obnovit z relayů
       language:
         title: Jazyk
-        help: "Zkopírovat text poznámky jde vždy na její stránce. X je volitelné."
+        help: "Jazyk rozhraní. Tvoje příspěvky se nepřekládají."
+        save: Uložit
+      time_format:
+        title: Formát času
+        help: "12hodinový nebo 24hodinový platí pro každý čas, který vidíš nebo vybíráš. Automaticky závisí na jazyku, v angličtině se používají oba."
+        automatic: Automaticky
+        h12: 12hodinový
+        h24: 24hodinový
         save: Uložit
       event_viewer:
         title: Prohlížeč událostí
@@ -221,6 +228,7 @@ cs:
         save: Uložit relaye
     update:
       language_updated: Jazyk aktualizován.
+      time_format_updated: Formát času aktualizován.
       event_viewer_updated: Prohlížeč událostí aktualizován.
       x_share_updated: Nastavení sdílení aktualizováno.
       custom_relays_updated: Vlastní relaye aktualizovány.

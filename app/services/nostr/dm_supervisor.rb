@@ -24,7 +24,11 @@ module Nostr
     POLL_INTERVAL = 1
     REGISTRY_REFRESH = 15.seconds
     MAX_RUNTIME = 55.minutes
-    RECONNECT_MAX = 15
+    # Five minutes, not seconds: a relay that keeps refusing or dropping us is not
+    # going to change its mind in 15 s, and PollDirectMessagesJob covers the gap at
+    # the same interval. At 15 s one dead relay was reconnected thousands of times
+    # a day, each time asking the user's signer for a fresh NIP-42 signature.
+    RECONNECT_MAX = 5.minutes.to_i
     STABLE_CONNECTION = 15
     IDLE_GRACE = 30.seconds
     # Waking the decrypt job on every single wrap would enqueue a job per message
@@ -37,6 +41,10 @@ module Nostr
     # authenticate here. RelayAuth caches the rejection for hours; this just needs
     # to be long enough that the retry is not abusive to a third-party relay.
     REJECTED_RETRY_INTERVAL = 5.minutes
+    # Relays cap concurrent subscriptions per socket at around 20 and silently
+    # drop the rest, so accounts share a subscription instead of having one each.
+    MAX_PUBKEYS_PER_REQ = 100
+    FAR_BEHIND = 30.days
 
     Target = Struct.new(:account_id, :pubkey_hex, :relay_url, :requires_auth, keyword_init: true) do
       # Auth binds a socket to one pubkey, so those cannot be shared.
@@ -78,8 +86,11 @@ module Nostr
       Rails.logger.error("DM supervisor crashed: #{e.class} - #{e.message}\n#{e.backtrace&.first(5)&.join("\n")}")
     ensure
       @stopping = true
+      # Let them notice @stopping first: killing a thread in the middle of a query
+      # hands a MySQL connection that is still busy back to the pool.
+      deadline = 3.seconds.from_now
+      @threads.each_value { |t| t.join([ deadline - Time.current, 0 ].max) }
       @threads.each_value { |t| t.kill if t.alive? }
-      @threads.each_value { |t| t.join(2) }
       Rails.logger.info("DM supervisor stopped")
     end
 
@@ -168,18 +179,18 @@ module Nostr
     # Returns whether anything was actually subscribed, so the caller can tell a
     # working connection from one that connected and achieved nothing.
     def serve(relay_url, socket, targets)
-      subs = {}
-
-      targets.each do |target|
+      ready = targets.select do |target|
         if target.requires_auth && !authenticate(socket, relay_url, target)
           Rails.logger.warn("DM supervisor: could not authenticate #{target.pubkey_hex.first(12)} to #{relay_url.inspect}")
-          next
+          next false
         end
 
-        subs[subscribe(socket, target)] = target
+        true
       end
 
-      return false if subs.empty?
+      return false if ready.empty?
+
+      subs = batches(ready).to_h { |batch, since| [ subscribe(socket, batch, since), batch ] }
 
       until finished?
         frame = read_frame(socket)
@@ -195,29 +206,44 @@ module Nostr
       subs.present?
     end
 
-    def subscribe(socket, target)
-      sub_id = "dm-#{SecureRandom.hex(4)}"
+    # One REQ for all the accounts, read back from the oldest watermark among
+    # them: that only repeats wraps the ledger already knows. Accounts far behind
+    # (one that never got a message reads back 180 days) go in a REQ of their own,
+    # or every reconnect would replay that history for everybody.
+    def batches(targets)
       since = ActiveRecord::Base.connection_pool.with_connection do
-        DmSyncState.for_account(Account.find(target.account_id)).since
+        Account.where(id: targets.map(&:account_id)).to_h { |account| [ account.id, DmSyncState.for_account(account).since ] }
       end
 
+      targets.partition { |target| since[target.account_id].to_i > FAR_BEHIND.ago.to_i }
+             .flat_map { |group| group.each_slice(MAX_PUBKEYS_PER_REQ).to_a }
+             .map { |batch| [ batch, batch.filter_map { |target| since[target.account_id] }.min ] }
+    end
+
+    def subscribe(socket, targets, since)
+      sub_id = "dm-#{SecureRandom.hex(4)}"
+
       write(socket, [ "REQ", sub_id, {
-        "kinds" => [ Nip17::WRAP_KIND ], "#p" => [ target.pubkey_hex ], "since" => since
-      } ])
+        "kinds" => [ Nip17::WRAP_KIND ], "#p" => targets.map(&:pubkey_hex).uniq, "since" => since
+      }.compact ])
       sub_id
     end
 
     def handle(frame, subs, relay_url, socket)
       case frame[0]
       when "EVENT"
-        target = subs[frame[1]]
-        record(target, frame[2]) if target
+        addressees(subs[frame[1]], frame[2]).each { |target| record(target, frame[2]) }
       when "CLOSED"
         # The subscription is gone. Reconnecting is simpler and safer than trying
         # to re-authenticate in place, and the outer loop backs off.
         Rails.logger.warn("DM supervisor: #{relay_url.inspect} closed a subscription: #{frame[2].inspect}")
         raise IOError, "subscription closed"
       when "AUTH"
+        # Relays may offer a challenge at any time (NIP-42), and many send one on
+        # connect while serving everybody. On a socket we never authenticated it
+        # is only an offer: a relay that insists says so with CLOSED.
+        return unless subs.values.flatten.any?(&:requires_auth)
+
         # A challenge arriving mid-session means the relay wants us to
         # re-authenticate. Drop the connection and let the loop reconnect, which
         # runs the handshake from the top — simpler than re-authenticating in
@@ -227,6 +253,15 @@ module Nostr
       when "NOTICE"
         Rails.logger.info("DM supervisor: notice from #{relay_url.inspect}: #{frame[1].inspect}")
       end
+    end
+
+    # The accounts of this subscription the wrap is for. #record checks the wrap
+    # properly; this keeps it from verifying one signature once per account.
+    def addressees(targets, event)
+      return [] unless targets && event.is_a?(Hash)
+
+      tagged = Array(event["tags"]).filter_map { |tag| tag[1].to_s.downcase if tag.is_a?(Array) && tag[0] == "p" }
+      targets.select { |target| tagged.include?(target.pubkey_hex.downcase) }
     end
 
     # Fast path only: validate, store, wake the decrypt job. Never blocks on the

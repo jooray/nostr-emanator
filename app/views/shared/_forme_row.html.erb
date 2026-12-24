@@ -22,7 +22,7 @@
   <%# hour %>
   <div class="row-start-1 sm:col-start-1">
     <%= link_to post_path(target), class: "hour block hover:text-amber-600 dark:hover:text-amber-400" do %>
-      <%= stamp ? l(stamp, format: :app_time) : "--:--" %>
+      <%= stamp ? clock_hour(stamp) : "--:--" %>
     <% end %>
     <span class="eng mt-1.5 block">
       <% if stamp.nil? %><%= t(".draft") %><% elsif sent %><%= t(".sent") %><% elsif stamp.to_date == Date.current %><%= t(".today") %><% elsif stamp.to_date == Date.tomorrow %><%= t(".tomorrow") %><% else %><%= l(stamp, format: :app_day_month) %><% end %>

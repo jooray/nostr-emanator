@@ -23,6 +23,7 @@ module Mcp
       "search_posts" => Mcp::Tools::SearchPosts,
       "suggest_schedule_slot" => Mcp::Tools::SuggestScheduleSlot,
       "create_draft_post" => Mcp::Tools::CreateDraftPost,
+      "update_draft_post" => Mcp::Tools::UpdateDraftPost,
       "schedule_post" => Mcp::Tools::SchedulePost
     }.freeze
 

@@ -8,6 +8,8 @@ class Post < ApplicationRecord
   attribute :signed_event, :json
   attribute :unsigned_event, :json
   attribute :version_history, :json, default: -> { [] }
+  # Descriptions of linked pictures, { url => text }; see Nostr::MediaTags.
+  attribute :media_alts, :json, default: -> { {} }
 
   belongs_to :account
   has_many :reposts, dependent: :destroy
@@ -32,6 +34,7 @@ class Post < ApplicationRecord
   # and every client key off that prefix, so canonicalise once on the way in
   # rather than at each of the places that read `content`. Idempotent.
   before_validation :normalize_nostr_references
+  before_validation :normalize_media_alts
 
   validates :content, presence: true
   validates :event_kind, inclusion: { in: [ 1 ] }
@@ -124,10 +127,13 @@ class Post < ApplicationRecord
       self.version_history = (version_history || []) + [ { content: content, changed_at: Time.current.iso8601 } ]
     end
 
-    invalidated = content_changed && awaiting_signature?
+    # A description is signed along with the text, so changing it counts too.
+    assign_attributes(attributes)
+    normalize_media_alts
+    invalidated = (content_changed || (media_alts || {}) != (media_alts_was || {})) && awaiting_signature?
     assign_attributes(status: :draft, unsigned_event: nil, signed_event: nil, event_id: nil) if invalidated
 
-    return false unless update(attributes)
+    return false unless save
 
     if invalidated
       # Repost events embed the original event, so they are stale too.
@@ -149,10 +155,23 @@ class Post < ApplicationRecord
       created_at: Time.current,
       parent_event_id: reply_to_event_id,
       parent_author_pubkey: reply_to_pubkey,
-      root_event_id: root_event_id
+      root_event_id: root_event_id,
+      extra_tags: media_tags
     )
     update!(unsigned_event: unsigned, scheduled_at: Time.current, status: :awaiting_signature)
     SignPostJob.perform_later(id)
+  end
+
+  # NIP-92 imeta tags for the pictures and videos linked in the text.
+  def media_tags
+    Nostr::MediaTags.tags_for(content, user: account.user, alts: media_alts)
+  end
+
+  # Completed uploads linked in the text, by URL: what the composer needs to
+  # show them again when a draft is reopened.
+  def media_uploads
+    urls = Nostr::MediaTags.urls_in(content)
+    urls.any? ? Nostr::MediaTags.uploads_by_url(urls, account.user).slice(*urls) : {}
   end
 
   def can_retry_sign?
@@ -226,7 +245,8 @@ class Post < ApplicationRecord
   def redate_and_sign!
     signer = Nostr::EventSignerService.new
     at = [ scheduled_at, Time.current ].compact.max
-    unsigned = signer.build_unsigned_note(content: content, kind: event_kind, pubkey: account.pubkey_hex, created_at: at)
+    unsigned = signer.build_unsigned_note(content: content, kind: event_kind, pubkey: account.pubkey_hex, created_at: at,
+                                          extra_tags: media_tags)
 
     transaction do
       update!(unsigned_event: unsigned, scheduled_at: at, status: :awaiting_signature)
@@ -240,6 +260,17 @@ class Post < ApplicationRecord
       end
     end
     SignPostJob.perform_later(id)
+  end
+
+  # Only descriptions of links that are still in the text, trimmed.
+  def normalize_media_alts
+    return if media_alts.blank?
+
+    linked = Nostr::MediaTags.urls_in(content)
+    self.media_alts = media_alts.to_h.slice(*linked).filter_map do |url, alt|
+      text = alt.to_s.squish.truncate(BlossomUpload::MAX_ALT_LENGTH)
+      [ url, text ] if text.present?
+    end.to_h
   end
 
   def normalize_nostr_references

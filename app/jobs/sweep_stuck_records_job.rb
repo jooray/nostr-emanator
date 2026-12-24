@@ -22,6 +22,7 @@ class SweepStuckRecordsJob < ApplicationJob
     swept += sweep_publishing(Repost)
     swept += sweep_signing(Post)
     swept += sweep_signing(Repost)
+    BlossomUpload.sweep_stale!
     Rails.logger.info("SweepStuckRecordsJob: swept #{swept} stuck record(s)") if swept.positive?
     swept
   end

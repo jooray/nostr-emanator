@@ -35,6 +35,7 @@ class ApiSerializer
       settings: {
         locale: user.locale,
         timezone: user.timezone,
+        time_format: user.time_format,
         theme: user.theme,
         event_viewer: user.event_viewer,
         x_share: user.x_share?,
@@ -86,7 +87,7 @@ class ApiSerializer
       write_relays: account.write_relays,
       read_relays: account.read_relays,
       signer_relay: account.signer_relay,
-      blossom_server: account.blossom_server,
+      blossom_server: account.blossom_server || Account.default_blossom_server,
       blossom_server_override: account.settings&.dig("blossom_server"),
       default_blossom_server: Account.default_blossom_server,
       messaging_capable: account.messaging_capable?,

@@ -36,10 +36,10 @@ module ApplicationHelper
     # instant itself — and the title keeps the unambiguous absolute one (L24).
     local = time.in_time_zone(Time.zone)
     fallback = case format
-    when "time" then I18n.l(local, format: :app_time)
+    when "time" then clock_l(local, :app_time)
     when "date" then I18n.l(local, format: :app_date)
-    when "short" then I18n.l(local, format: :app_short)
-    else I18n.l(local, format: :app_datetime)
+    when "short" then clock_l(local, :app_short)
+    else clock_l(local, :app_datetime)
     end
     tag.time(
       fallback,
@@ -47,6 +47,31 @@ module ApplicationHelper
       title: "#{local.strftime('%Y-%m-%d %H:%M:%S %Z')} · #{time.utc.strftime('%H:%M UTC')}",
       data: { local_time_format: format }
     )
+  end
+
+  # l(time, format: …) on the clock the user chose. The locale formats are
+  # written for 24 hours; "AM"/"PM" is not translated because the date picker
+  # shows it that way too. A broadcast from a job has no current_user: it
+  # renders the default and local_time_controller.js puts the page's clock on it.
+  def clock_l(time, format)
+    pattern = I18n.t("time.formats.#{format}")
+    pattern = pattern.sub("%H:%M", "%-I:%M #{time.hour < 12 ? "AM" : "PM"}") if current_user&.time_format == "12"
+    I18n.l(time, format: pattern)
+  end
+
+  # The hour on its own, for a list or a calendar cell, where AM/PM is set
+  # smaller than the digits so the column keeps its width.
+  def clock_hour(time)
+    digits, meridiem = clock_l(time, :app_time).split
+    return digits unless meridiem
+
+    safe_join([ digits, tag.span(" #{meridiem}", class: "meridiem") ])
+  end
+
+  # "December 2026" for a page heading. Slovak and Czech need the nominative
+  # here, while %B gives the genitive used inside a full date.
+  def month_heading(date)
+    "#{t("calendar.index.month_names")[date.month - 1]} #{date.year}"
   end
 
   def nevent_url(nevent, viewer = nil)

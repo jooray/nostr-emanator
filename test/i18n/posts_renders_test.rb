@@ -179,6 +179,26 @@ class PostsRendersTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  def test_composer_knows_the_media_of_a_reopened_draft
+    sha = "ab" * 32
+    url = "https://media.example/#{sha}.mp4"
+    @user.blossom_uploads.create!(account: @account, status: "completed", content_type: "video/mp4", byte_size: 5, sha256: sha,
+                                  url: url, metadata_removed: false, locations: [ { "server" => "https://media.example", "url" => url } ],
+                                  skipped_servers: [ { "server" => "https://full.example", "reason" => "full" } ])
+    draft = make_post(:draft, scheduled_at: nil, content: "Look #{url}", media_alts: { url => "a <b>cat</b>" })
+
+    get edit_post_path(draft)
+    composer = css_select("[data-controller~=media-preview]").first
+    assert_equal({ url => { "servers" => [ "media.example" ], "skipped" => [ "full.example" ], "metadataRemoved" => false } },
+                 JSON.parse(composer["data-media-preview-uploads-value"]))
+    assert_equal({ url => "a <b>cat</b>" }, JSON.parse(composer["data-media-preview-alts-value"]))
+    assert_match "public media servers", response.body
+    assert_match(/media-src 'self' https:/, response.headers["Content-Security-Policy"], "videos must be allowed to play in the preview")
+
+    patch post_path(draft), params: { post: { content: "Look #{url}", media_alts: { url => "a dog" } } }
+    assert_equal({ url => "a dog" }, draft.reload.media_alts)
+  end
+
   def test_blossom_upload_errors
     post account_blossom_uploads_path(@account)
     assert_response :unprocessable_entity

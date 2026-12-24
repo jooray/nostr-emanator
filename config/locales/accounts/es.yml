@@ -37,7 +37,7 @@ es:
       personality_help: Define el estilo de escritura y la personalidad de las publicaciones generadas por IA en esta cuenta. Esto guía el tono, el vocabulario y la estructura del contenido generado.
       personality_placeholder: Describe la personalidad de escritura de esta cuenta…
       blossom_label: Servidor multimedia Blossom
-      blossom_help_html: Dónde se suben las imágenes y archivos adjuntos de esta cuenta. Déjalo en blanco para usar el predeterminado (%{server}).
+      blossom_help_html: "Dónde se suben las imágenes y los vídeos adjuntos de esta cuenta. Si lo dejas en blanco, se usa la lista de servidores que la cuenta tiene publicada (kind 10063) o, si no tiene ninguna, %{server}."
       cancel: Cancelar
       submit: Guardar cuenta
 

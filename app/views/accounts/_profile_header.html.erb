@@ -18,7 +18,7 @@
 
 <%= tag.div id: dom_id(account, :profile_header), class: "border rule overflow-hidden",
             data: profile_settle_data(account, attempts) do %>
-  <div class="p-4 flex items-center gap-4">
+  <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-4">
     <%= link_to nprofile_url(account.npub), target: "_blank", rel: "noopener noreferrer", title: t("accounts.index.view_profile"), class: "flex items-center gap-4 flex-1 min-w-0 group" do %>
       <% if account.picture_url.present? %>
         <img src="<%= account.picture_url %>" alt="<%= account.display_name_or_npub %>" class="h-14 w-14 rounded-full object-cover flex-shrink-0">
@@ -38,7 +38,7 @@
         <% end %>
       </div>
     <% end %>
-    <div class="flex items-center gap-2 flex-shrink-0">
+    <div class="flex flex-wrap items-center gap-2 sm:flex-shrink-0">
       <% if account.has_signer? %>
         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
           <span class="flex h-2 w-2 rounded-full bg-green-500"></span>

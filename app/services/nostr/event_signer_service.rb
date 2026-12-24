@@ -82,7 +82,7 @@ module Nostr
     # Build unsigned reply event with NIP-10 tags
     def build_unsigned_reply(content:, pubkey:, created_at:,
                              parent_event_id:, parent_author_pubkey:,
-                             root_event_id: nil, relay_hint: "", allow_fetch: false)
+                             root_event_id: nil, relay_hint: "", allow_fetch: false, extra_tags: [])
       # L2: reject anything that is not a 64-char lowercase hex id/pubkey.
       validate_hex32!(parent_event_id, :parent_event_id)
       validate_hex32!(parent_author_pubkey, :parent_author_pubkey)
@@ -112,6 +112,7 @@ module Nostr
         exclude_pubkeys: [ parent_author_pubkey ],
         allow_fetch: allow_fetch
       )
+      tags += extra_tags
 
       build_unsigned_event(
         content: content,

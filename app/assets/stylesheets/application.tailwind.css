@@ -425,6 +425,8 @@ input, textarea, select, [contenteditable] { caret-color: var(--color-amber-500)
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
+/* AM/PM beside a 12-hour time: a unit, so it is set smaller than the digits. */
+.hour .meridiem { font-size: 12px; letter-spacing: 0; }
 
 /* A row awaiting a human. The rule is inset padding, not a box-shadow laid
    over the content, so it cannot clip the first glyph of the label beneath. */
@@ -491,9 +493,13 @@ input, textarea, select, [contenteditable] { caret-color: var(--color-amber-500)
 span.flatpickr-weekday { color: var(--color-gray-500); font-family: var(--font-condensed); letter-spacing: 0.14em; text-transform: uppercase; }
 .flatpickr-day { color: var(--color-gray-900); border-radius: 0; font-variant-numeric: tabular-nums; }
 .flatpickr-day:hover { background: var(--color-gray-100); }
-.flatpickr-day.today { border-color: var(--color-amber-500); }
-.flatpickr-day.selected,
-.flatpickr-day.selected:hover {
+/* Under .flatpickr-calendar on purpose: flatpickr's own sheet loads after this
+   one, so at equal weight its round blue day wins. */
+.flatpickr-calendar .flatpickr-day { border-radius: 0; }
+.flatpickr-calendar .flatpickr-day.today { border-color: var(--color-amber-500); }
+.flatpickr-calendar .flatpickr-day.selected,
+.flatpickr-calendar .flatpickr-day.selected:hover,
+.flatpickr-calendar .flatpickr-day.selected:focus {
   background: var(--color-amber-500);
   border-color: var(--color-amber-500);
   color: #1a1714;
@@ -502,6 +508,9 @@ span.flatpickr-weekday { color: var(--color-gray-500); font-family: var(--font-c
 .flatpickr-day.prevMonthDay,
 .flatpickr-day.nextMonthDay { color: var(--color-gray-300); }
 .flatpickr-time input, .flatpickr-time .flatpickr-am-pm { color: var(--color-gray-900); font-variant-numeric: tabular-nums; }
+
+/* iOS zooms the page into any field set below 16px. */
+@media (pointer: coarse) { .flatpickr-calendar .flatpickr-time input { font-size: 16px; } }
 
 .dark .flatpickr-calendar { background: var(--color-panel); border-color: var(--color-rule-dark); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55); }
 .dark .flatpickr-calendar.arrowTop::before,
@@ -520,6 +529,7 @@ span.flatpickr-weekday { color: var(--color-gray-500); font-family: var(--font-c
 .dark .flatpickr-months .flatpickr-next-month { color: var(--color-legend); fill: var(--color-legend); }
 .dark .flatpickr-months .flatpickr-prev-month svg,
 .dark .flatpickr-months .flatpickr-next-month svg { fill: var(--color-legend); }
+.dark .flatpickr-calendar.hasTime .flatpickr-time { border-top-color: var(--color-rule-dark); }
 .dark .flatpickr-time,
 .dark .flatpickr-time input,
 .dark .flatpickr-time .flatpickr-am-pm { background: var(--color-panel); color: #ede8e0; }
@@ -539,6 +549,8 @@ span.flatpickr-weekday { color: var(--color-gray-500); font-family: var(--font-c
 }
 .dark .EasyMDEContainer .CodeMirror-cursor { border-left-color: var(--color-amber-500); }
 .dark .EasyMDEContainer .editor-toolbar { background-color: var(--color-chassis); border-color: var(--color-rule-dark); }
+.dark .EasyMDEContainer .editor-toolbar i.separator { border-color: var(--color-rule-dark); }
+.EasyMDEContainer .editor-toolbar button svg { display: inline-block; width: 18px; height: 18px; vertical-align: middle; }
 .dark .EasyMDEContainer .editor-toolbar button { color: var(--color-legend); }
 .dark .EasyMDEContainer .editor-toolbar button:hover { background-color: var(--color-well); }
 .dark .EasyMDEContainer .editor-toolbar button.active { background-color: var(--color-panel-hi); }

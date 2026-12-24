@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_10_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   create_table "accounts", force: :cascade do |t|
     t.text "about"
     t.text "app_privkey"
@@ -66,9 +66,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_220000) do
     t.datetime "updated_at", null: false
     t.string "url"
     t.integer "user_id", null: false
+    t.integer "width"
+    t.integer "height"
+    t.text "alt"
+    t.json "locations"
+    t.json "skipped_servers"
+    t.boolean "metadata_removed"
     t.index ["account_id"], name: "index_blossom_uploads_on_account_id"
     t.index ["status", "created_at"], name: "index_blossom_uploads_on_status_and_created_at"
     t.index ["user_id", "created_at"], name: "index_blossom_uploads_on_user_id_and_created_at"
+    t.index ["user_id", "sha256"], name: "index_blossom_uploads_on_user_id_and_sha256"
     t.index ["user_id"], name: "index_blossom_uploads_on_user_id"
   end
 
@@ -259,6 +266,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_10_220000) do
     t.json "unsigned_event"
     t.datetime "updated_at", null: false
     t.json "version_history", default: []
+    t.json "media_alts"
     t.index ["account_id", "status"], name: "index_posts_on_account_id_and_status"
     t.index ["account_id"], name: "index_posts_on_account_id"
     t.index ["event_id"], name: "index_posts_on_event_id"

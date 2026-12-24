@@ -23,11 +23,14 @@ class DmSupervisorJob < ApplicationJob
 
     Rails.logger.info("DmSupervisorJob acquired lock #{token}")
     supervisor = Nostr::DmSupervisor.new
-    heartbeat = start_heartbeat(token, supervisor)
+    finished = Queue.new
+    heartbeat = start_heartbeat(token, supervisor, finished)
     begin
       supervisor.run
     ensure
-      heartbeat.kill
+      # Ask, never kill: killed in the middle of a cache query, the thread leaves
+      # its MySQL connection unusable for release_lock and for the next job.
+      finished << true
       heartbeat.join
       release_lock(token)
     end
@@ -40,10 +43,9 @@ class DmSupervisorJob < ApplicationJob
 
   private
 
-  def start_heartbeat(token, supervisor)
+  def start_heartbeat(token, supervisor, finished)
     Thread.new do
-      loop do
-        sleep(LOCK_TTL / 3)
+      until finished.pop(timeout: LOCK_TTL / 3)
         unless Rails.cache.read(LOCK_KEY) == token
           Rails.logger.warn("DmSupervisorJob lost lock #{token}; stopping supervisor")
           supervisor.stop!

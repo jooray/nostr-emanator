@@ -19,11 +19,14 @@ class Nip46SupervisorJob < ApplicationJob
 
     Rails.logger.info("Nip46SupervisorJob acquired lock #{token}")
     supervisor = Nostr::Nip46Supervisor.new
-    heartbeat = start_heartbeat(token, supervisor)
+    finished = Queue.new
+    heartbeat = start_heartbeat(token, supervisor, finished)
     begin
       supervisor.run
     ensure
-      heartbeat.kill
+      # Ask, never kill: killed in the middle of a cache query, the thread leaves
+      # its MySQL connection unusable for release_lock and for the next job.
+      finished << true
       heartbeat.join
       release_lock(token)
     end
@@ -41,10 +44,9 @@ class Nip46SupervisorJob < ApplicationJob
   # if the lock is lost (e.g. another process took over) or cannot be renewed.
   # Without the stop! the lock would expire, a second supervisor would start and
   # this one would keep running until MAX_RUNTIME anyway.
-  def start_heartbeat(token, supervisor)
+  def start_heartbeat(token, supervisor, finished)
     Thread.new do
-      loop do
-        sleep(LOCK_TTL / 3)
+      until finished.pop(timeout: LOCK_TTL / 3)
         unless Rails.cache.read(LOCK_KEY) == token
           Rails.logger.warn("Nip46SupervisorJob lost lock #{token}; stopping supervisor")
           supervisor.stop!

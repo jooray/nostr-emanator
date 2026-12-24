@@ -153,7 +153,7 @@ module Api
       end
 
       def post_params
-        params.require(:post).permit(:content, :reply_to_event_id, :reply_to_pubkey, :root_event_id, :is_reply)
+        params.require(:post).permit(:content, :reply_to_event_id, :reply_to_pubkey, :root_event_id, :is_reply, media_alts: {})
       end
 
       def respond_with_post(message)

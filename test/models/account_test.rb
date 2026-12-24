@@ -173,8 +173,9 @@ class AccountTest < ActiveSupport::TestCase
     assert suggestions.all? { |s| s[:url].present? }
     # Whether a relay enforces NIP-42 decides if third parties can enumerate the
     # account's incoming wraps, so the picker must be able to say.
-    assert suggestions.any? { |s| s[:auth] == true }
-    assert suggestions.any? { |s| s[:auth] == false }
+    assert suggestions.all? { |s| [ true, false ].include?(s[:auth]) }
+    # Both are gone for good; suggesting them would set up an inbox that loses mail.
+    assert_empty suggestions.pluck(:url) & %w[wss://auth.nostr1.com wss://relay.0xchat.com]
   end
 
   # These URLs are user input that the server then opens sockets to, so an

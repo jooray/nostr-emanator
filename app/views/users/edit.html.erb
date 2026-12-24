@@ -6,13 +6,13 @@
     <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4"><%= t(".profile.title") %></h2>
     <div class="flex items-center gap-4 mb-4">
       <% if @user.picture_url.present? %>
-        <img src="<%= @user.picture_url %>" alt="<%= t(".profile.picture_alt") %>" class="h-16 w-16 rounded-full object-cover">
+        <img src="<%= @user.picture_url %>" alt="<%= t(".profile.picture_alt") %>" class="h-16 w-16 flex-shrink-0 rounded-full object-cover">
       <% else %>
-        <div class="h-16 w-16 flex items-center justify-center flex items-center justify-center border border-gray-400 dark:border-gray-500"><span class="font-bold text-xl condensed font-bold uppercase tracking-wide text-gray-600 dark:text-gray-300"><%= @user.display_name_or_npub[0].upcase %></span></div>
+        <div class="h-16 w-16 flex-shrink-0 flex items-center justify-center border border-gray-400 dark:border-gray-500"><span class="font-bold text-xl condensed font-bold uppercase tracking-wide text-gray-600 dark:text-gray-300"><%= @user.display_name_or_npub[0].upcase %></span></div>
       <% end %>
-      <div>
+      <div class="min-w-0">
         <p class="text-lg font-medium text-gray-900 dark:text-white"><%= @user.display_name || @user.username || t(".profile.fallback_name") %></p>
-        <p class="text-sm text-gray-500 dark:text-gray-400"><%= @user.npub %></p>
+        <p class="text-sm break-all text-gray-500 dark:text-gray-400"><%= @user.npub %></p>
       </div>
     </div>
     <% if @user.about.present? %>
@@ -44,6 +44,29 @@
       <button type="submit" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-sm transition-colors">
         <%= t(".language.save") %>
       </button>
+    <% end %>
+  </div>
+
+  <!-- Time format -->
+  <div id="time-format" class="border rule p-6">
+    <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4"><%= t(".time_format.title") %></h2>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4"><%= t(".time_format.help") %></p>
+    <%= form_with url: user_path, method: :patch, class: "space-y-4" do |f| %>
+      <div class="flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-center" role="radiogroup" aria-label="<%= t(".time_format.title") %>">
+        <% [ [ "", t(".time_format.automatic"), nil ], [ "12", t(".time_format.h12"), "2:30 PM" ], [ "24", t(".time_format.h24"), "14:30" ] ].each do |value, label, example| %>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="user[time_format]" value="<%= value %>"
+                   <%= "checked" if @user.time_format.to_s == value %>
+                   class="text-amber-600 dark:bg-gray-700 dark:border-[color:var(--color-rule-dark)]">
+            <span class="text-sm text-gray-700 dark:text-gray-300"><%= label %><% if example %> <span class="ml-1 font-mono tabular text-gray-500 dark:text-gray-400"><%= example %></span><% end %></span>
+          </label>
+        <% end %>
+      </div>
+      <div>
+        <button type="submit" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-lg shadow-sm transition-colors">
+          <%= t(".time_format.save") %>
+        </button>
+      </div>
     <% end %>
   </div>
 

@@ -305,6 +305,6 @@ class PostsController < ApplicationController
 
   def post_params
     params.require(:post).permit(:content, :event_kind, :scheduled_at,
-                                  :reply_to_event_id, :reply_to_pubkey, :root_event_id, :is_reply)
+                                  :reply_to_event_id, :reply_to_pubkey, :root_event_id, :is_reply, media_alts: {})
   end
 end

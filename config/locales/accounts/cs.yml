@@ -39,7 +39,7 @@ cs:
       personality_help: Definuj styl psaní a osobnost pro příspěvky generované AI na tomto účtu. Určuje tón, slovník a strukturu vygenerovaného obsahu.
       personality_placeholder: Popiš osobnost psaní pro tento účet...
       blossom_label: Blossom mediální server
-      blossom_help_html: Kam se pro tento účet nahrávají přiložené obrázky a soubory. Nech prázdné pro výchozí server (%{server}).
+      blossom_help_html: "Kam se nahrávají obrázky a videa přiložené pro tento účet. Když pole necháš prázdné, použije se seznam serverů, který má účet zveřejněný (kind 10063), a když žádný nemá, tak %{server}."
       cancel: Zrušit
       submit: Uložit účet
 

@@ -4,7 +4,7 @@
   <header class="mb-5 flex flex-wrap items-end justify-between gap-4 border-b rule pb-4">
     <div>
       <h1 class="condensed text-[33px] font-bold uppercase leading-none tracking-[0.06em]">
-        <%= l(@month, format: t(".month_format")) %>
+        <%= month_heading(@month) %>
       </h1>
       <p class="eng mt-2.5"><%= t(".post_count", count: @posts.size) %> &middot; <%= t(".repost_count", count: @reposts.size) %></p>
     </div>
@@ -55,12 +55,12 @@
         <% events = @events_by_date[date] || [] %>
         <% outside = date.month != @month.month %>
         <% today = date == Date.current %>
-        <div class="min-h-[132px] border-b border-r rule p-1.5 <%= "opacity-45" if outside %> <%= "bg-amber-500/6" if today %>">
+        <div class="min-h-[132px] border-b border-r rule p-1 sm:p-1.5 <%= "opacity-45" if outside %> <%= "bg-amber-500/6" if today %>">
           <div class="mb-1.5 flex items-baseline justify-between">
             <span class="font-mono text-[14px] font-bold tabular <%= today ? "text-amber-600 dark:text-amber-400" : "text-gray-500 dark:text-gray-400" %>">
               <%= date.day %>
             </span>
-            <% if today %><span class="eng text-amber-600 dark:text-amber-400"><%= t(".today") %></span><% end %>
+            <% if today %><span class="eng hidden text-amber-600 sm:inline dark:text-amber-400"><%= t(".today") %></span><% end %>
           </div>
 
           <% events.first(5).each do |event| %>
@@ -68,11 +68,13 @@
             <% repost = event[:type] == :repost %>
             <%= link_to post_path(repost ? item.post : item),
                   title: t(".event_title", name: item.account.display_name_or_npub, what: repost ? t(".repost") : item.content.to_s.truncate(80)),
-                  class: "mb-1 flex items-start gap-1.5 no-underline transition-opacity hover:opacity-70" do %>
+                  class: "mb-1 flex items-start gap-1 no-underline sm:gap-1.5 transition-opacity hover:opacity-70" do %>
               <span class="mt-[3px] inline-block h-2.5 w-[3px] flex-none" style="background: <%= item.account.ink %>"></span>
-              <span class="min-w-0 flex-1 truncate text-[13.5px] leading-tight text-gray-700 dark:text-gray-300">
-                <span class="font-mono font-bold tabular"><%= l(item.scheduled_at, format: "%H:%M") %></span>
-                <%= repost ? tag.span(t(".repost"), class: "eng") : item.content.to_s.truncate(42) %>
+              <span class="min-w-0 flex-1 truncate text-[10px] leading-4 text-gray-700 sm:text-[13.5px] sm:leading-tight dark:text-gray-300">
+                <span class="font-mono font-bold tabular max-sm:[&_.meridiem]:block"><%= clock_hour(item.scheduled_at) %></span>
+                <%# A phone column is about 50px: the time fits (AM/PM on a
+                    line of its own), the text never does. %>
+                <span class="hidden sm:inline"><%= repost ? tag.span(t(".repost"), class: "eng") : item.content.to_s.truncate(42) %></span>
               </span>
             <% end %>
           <% end %>

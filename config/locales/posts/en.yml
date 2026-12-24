@@ -15,7 +15,8 @@ en:
         reencode: Re-encoded video
         reencode_help: Always upload the converted MP4
         original: Original video
-        original_help: Upload the file untouched, metadata included
+        original_help: "Upload the picture and sound untouched, without location and camera data"
+        original_uncleaned_help: "Upload the file untouched, including any location and camera data"
         cancel: Don't upload
       errors_prevented:
         one: "%{count} error prevented this post from being saved:"
@@ -24,7 +25,10 @@ en:
       content: Content
       attach: Attach
       reply_placeholder: Write your reply...
-      content_placeholder: What's on your mind? (drag & drop or paste images to attach)
+      content_placeholder: "What's on your mind? (drag & drop or paste images and videos to attach)"
+      media_public: "Attached files go to public media servers right away, before the post is published. Anyone with the link can open them, and removing a file from the post does not delete it there."
+      media_cleaned: "Location and camera data are taken out of photos and videos first."
+      media_cleaned_photos: "Location and camera data are taken out of photos first, but not out of videos."
       cancel: Cancel
       sign_publish_reply: Sign & Publish Reply
       save_schedule: Save & Schedule
@@ -263,7 +267,7 @@ en:
   calendar:
     index:
       page_title: Calendar
-      month_format: "%B %Y"
+      month_names: [January, February, March, April, May, June, July, August, September, October, November, December]
       post_count:
         one: "%{count} post"
         other: "%{count} posts"
@@ -328,16 +332,13 @@ en:
   ai_assist:
     rate_limited: AI request limit reached — please wait a bit before trying again.
   blossom_uploads:
-    allowed_types: images, video, audio or PDF
+    allowed_types: "JPEG, PNG, GIF, WebP, MP4, MOV, WebM, audio or PDF"
     steps:
       queued: Queued…
       preparing: Preparing…
       approve: Approve the upload in your signer app…
-      approve_attempt:
-        one: "Approve the upload in your signer app (%{attempt} of %{count})…"
-        other: "Approve the upload in your signer app (%{attempt} of %{count})…"
       uploading: Uploading to the media server…
-      media_fallback: Media endpoint unavailable — retrying with the standard endpoint
+      mirroring: "Copying to your other media servers…"
     errors:
       no_file: No file provided
       no_signer: This account has no paired signer
@@ -351,11 +352,14 @@ en:
       signing_failed: Signing timed out or was rejected. Approve the request in your signer app and try again.
       unexpected: Upload failed unexpectedly. Please try again.
       account_no_signer: Account has no paired signer
-      empty_file: Empty file
+      heif: "%{filename} is a HEIC or AVIF image, which most Nostr clients cannot show. Save it as JPEG and attach it again."
+      type_unknown: "This file type cannot be attached (allowed: %{types})"
+      damaged: "The file is damaged or incomplete, so its location data could not be removed. Nothing was uploaded."
+      no_servers: "No media server is set up for this account"
       unreachable: "Could not reach Blossom server: %{error}"
       http_failed: "Blossom upload failed (HTTP %{status}): %{reason}"
-      missing_url: Blossom response missing url
-      invalid_response: "Invalid Blossom response: %{error}"
+      hash_mismatch: "The media server stored a different file than the one sent"
+      invalid_response: "The media server answered with something unreadable"
       server_rejected: "Media server rejected: %{error}"
       generic_rejection: the media server rejected the upload
   activerecord:
@@ -391,6 +395,12 @@ en:
       request_failed: "Request failed (%{status})"
     markdown_editor:
       placeholder: Type your content here...
+    media_preview:
+      alt_placeholder: "Describe it for people who cannot see it"
+      remove: "Remove"
+      stored_on: "Stored on %{servers}"
+      not_on: "Not stored on %{servers}"
+      metadata_kept: "Location and camera data could not be removed from this file."
     blossom_upload:
       uploading: Uploading to the media server…
       preparing: Preparing…

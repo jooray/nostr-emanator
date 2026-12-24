@@ -254,7 +254,11 @@ module Nostr
     def safe?(url)
       return true if Security::UrlGuard.safe_relay?(url)
 
-      Rails.logger.warn("Ignoring unsafe relay #{url.inspect} from a kind 10050")
+      # Once an hour: the DM supervisor resolves every account's relays every 15 s,
+      # and one dead hostname used to fill the log with 100,000 lines a day.
+      if Rails.cache.write("unsafe_relay_logged_#{url}", true, unless_exist: true, expires_in: 1.hour)
+        Rails.logger.warn("Ignoring relay #{url.inspect}: not a public address, or it does not resolve")
+      end
       false
     end
 

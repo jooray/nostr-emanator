@@ -30,10 +30,10 @@ class BlossomUploadTest < ActiveSupport::TestCase
     upload = build_upload(content_type: "text/html")
 
     refute upload.valid?
-    assert_match(/images, video, audio or PDF/, upload.errors.full_messages.join)
+    assert_match(/WebM, audio or PDF/, upload.errors.full_messages.join)
   end
 
-  def test_size_cap_is_enforced_at_25_megabytes
+  def test_size_cap_is_enforced_and_fits_under_the_proxy_limit
     assert_equal 99.megabytes, BlossomUpload::MAX_BYTES
 
     assert build_upload(byte_size: BlossomUpload::MAX_BYTES).valid?

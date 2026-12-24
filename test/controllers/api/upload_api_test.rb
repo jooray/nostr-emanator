@@ -14,7 +14,7 @@ class UploadApiTest < ActionDispatch::IntegrationTest
   def image_file
     file = Tempfile.new([ "photo", ".jpg" ])
     file.binmode
-    file.write("\xFF\xD8\xFF\xE0fakejpeg".b)
+    file.write(MediaSamples.jpeg)
     file.rewind
     Rack::Test::UploadedFile.new(file.path, "image/jpeg", true, original_filename: "photo.jpg")
   end

@@ -20,12 +20,12 @@ en:
         dashboard_alt: "Emanator dashboard with one post waiting for a signature at the top, then a timeline of scheduled posts across five managed Nostr accounts, each with its time, account and text"
       proof:
         label: Product principles
-        intro: Built for accounts that need reach, not another social dashboard.
+        intro: "For people who run more than one Nostr account."
         calendar: One calendar for every account you manage.
         signing: Remote signing through Amber. Emanator never stores your private key.
         always_on: Posts and reposts go out on time, even when your devices are offline.
       workflow:
-        title: From a quiet identity to a coordinated launch.
+        title: "How a post goes out."
         lead: Use the accounts you already run to back each other up, so you are not posting to each one by hand.
         connect_label: 01 / Connect
         connect_title: Pair your accounts
@@ -37,28 +37,28 @@ en:
         emanate_title: Schedule and sign
         emanate_body: Pick when it publishes, set random delays for the reposts, and sign once. Emanator sends everything at the right time.
       control:
-        title: Automation with a clear chain of custody.
-        lead: "Built on how Nostr already works: your identity is portable, the relays are open, and you hold the signing keys."
+        title: "You decide what goes out."
+        lead: "Emanator builds on what Nostr already has: open relays and an identity you can take anywhere."
         publishing_tag: Publishing control
         publishing_title: See every post and repost before it goes out.
         publishing_body: One calendar shows what each account has queued across the month, so nothing publishes that you have not looked at.
         calendar_alt: "Emanator calendar for October 2026, with scheduled posts and reposts laid out day by day and color-coded by account"
-        identity_tag: Identity first
+        identity_tag: "Signing"
         identity_title: Your signer holds the keys.
-        identity_body: Emanator asks your signer to approve each event over NIP-46. Your Nostr private key stays in Amber, where it belongs.
+        identity_body: "Emanator asks your signer to approve each event over NIP-46. Your Nostr private key stays in Amber."
         no_custody: No nsec custody
         ai_tag: Account-aware AI
         ai_title: Keep each account sounding like itself.
-        ai_body: Give every account its own style guide. The AI drafts and edits in that voice, instead of flattening them all into one generic tone.
+        ai_body: "Give every account its own style guide. The AI drafts and edits in that voice."
       tour:
-        title: The whole workflow, on the web and your phone.
+        title: "On the web and on your phone."
         lead: Draft, schedule, and keep an eye on replies from wherever you are. The interface follows your system light or dark theme.
         interactions_alt: "Emanator interactions view showing mentions of several managed accounts, with like, follow, mute and reply actions"
         interactions_title: One inbox for replies and mentions
         interactions_body: Read the mentions and replies for each account you run, then reply without leaving the app.
         calendar_alt: "Emanator month calendar with each post marked in its account's color and reposts labeled as reposts"
-        calendar_title: A month you can plan against
-        calendar_body: Scheduled posts and their reposts sit side by side, so a launch week is easy to read at a glance.
+        calendar_title: "The whole month on one page"
+        calendar_body: "Scheduled posts and their reposts sit side by side, so you can see what a launch week will look like."
         mobile_label: Emanator on mobile
         compose_light_alt: "Composing a new post on Emanator mobile, with an attach button and Save & Schedule below the editor"
         compose_dark_alt: Composing a new post on Emanator mobile in dark theme
@@ -70,22 +70,22 @@ en:
         review_dark_alt: Emanator calendar on mobile in dark theme
         review_caption: Review
       cta:
-        title: Let the right accounts carry the signal.
-        body: Run your next Nostr launch from one calendar. Every account stays independently yours.
+        title: "Run your next Nostr launch from one calendar."
+        body: "Every account stays yours, and so do its keys."
         button: Launch Emanator
       follow:
-        title: "Fresh from the project"
+        title: "Latest from Emanator"
         lead: "Release notes and updates, read straight from our Nostr account (emanator@cypherpunk.today). Posts load from Nostr relays in your browser."
       footer:
         back_to_top: Back to top
-        tagline: Post scheduling for the open social web.
+        tagline: "Post scheduling for Nostr."
         github_label: View source on GitHub
         support: Support the project
       nav_pricing: Pricing
       language_menu: "Language: %{language}"
       pricing:
         title: Scheduling is free. AI writing costs sats.
-        lead: Your Nostr key is your account. No email, no password, no card.
+        lead: "Your Nostr key is your account. You do not need an email, a password or a card."
         free_tag: Emanator
         free_price: Free
         free_note: everything except AI writing

@@ -96,6 +96,7 @@ module Mcp
           status: post.status,
           content: post.content,
           event_kind: post.event_kind,
+          media: post.media_tags.map { |tag| tag.drop(1) }.presence,
           is_reply: post.is_reply,
           event_id: post.event_id,
           signed: post.signed_event.present?,

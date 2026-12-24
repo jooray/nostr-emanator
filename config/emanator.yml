@@ -18,12 +18,12 @@ default: &default
     # failing to scan it. Two is enough: the signer subscribes to all of them, so
     # this is redundancy against one being down, not throughput.
     #
-    # nos.lol is the public fallback because it demonstrably carried this app's
-    # NIP-46 traffic in production. relay.primal.net and nostr.mom also worked and
-    # are equally good substitutes — they were dropped for QR size, not quality.
+    # relay.primal.net is the public fallback because it carried this app's NIP-46
+    # traffic in production. nos.lol did too, but our server cannot reach it.
+    # nostr.mom also worked and is an equally good substitute.
     auth_relays:
       - wss://nostr.cypherpunk.today
-      - wss://nos.lol
+      - wss://relay.primal.net
     fetch_timeout: 10
     # Sent on every relay WebSocket handshake. Some relays (inbox.nostr.wine)
     # answer a User-Agent-less handshake with HTTP 403 instead of a 101.
@@ -45,17 +45,9 @@ default: &default
     # that does NOT enforce it will serve kind 1059 to anyone, letting a third
     # party enumerate when and how many DMs the account receives (not contents).
     # Surfaced in the picker so the choice is the user's and is informed.
-    # This is the intersection of 0xchat's recommendDMRelays and Amethyst's
-    # user-facing suggestion string — the closest thing to consensus in the
-    # ecosystem. auth.nostr1.com is listed first because it is free AND enforces
-    # NIP-42, which is what NIP-17 asks inbox relays to do.
+    # The other two that 0xchat and Amethyst suggest are gone: auth.nostr1.com
+    # answers 410, relay.0xchat.com no longer resolves.
     suggested_dm_relays:
-      - url: wss://auth.nostr1.com
-        auth: true
-        note: Free, and requires NIP-42 so only you can read your own wraps. Best default.
-      - url: wss://relay.0xchat.com
-        auth: false
-        note: Free and widely used by 0xchat, but no NIP-42 — anyone can see that you received a message.
       - url: wss://inbox.nostr.wine
         auth: true
         paid: true
@@ -124,21 +116,22 @@ default: &default
     # the four `relays:` above already learn, not a new category of exposure — but
     # it is the reason this is a short, deliberate list rather than a wide net.
     #
-    # Both were verified live (2026-08-26): free, no NIP-42, and serving kind 1059
-    # to a `#p`-scoped filter. relay.keychat.io answers ONLY scoped filters — a
+    # relay.0xchat.com used to be here too; its hostname no longer exists
+    # (NXDOMAIN), so 0xchat users are reached through the relays above.
+    #
+    # relay.keychat.io was verified live: free, no NIP-42, and serving kind 1059
+    # to a `#p`-scoped filter. It answers ONLY scoped filters — a
     # bare `{"kinds":[1059]}` returns an immediate EOSE with nothing, which is a
     # scraping guard, not a refusal. relay.nostr.band is deliberately absent: it
     # refuses our WebSocket handshake outright, and it is a search index rather
     # than anyone's DM inbox.
     dm_discovery_relays:
-      - wss://relay.0xchat.com
       - wss://relay.keychat.io
 
     # Seeds the "this relay needs NIP-42" cache so we can authenticate on connect
     # instead of paying a rejected-subscription round-trip to find out.
     auth_required_relays:
       - wss://inbox.nostr.wine
-      - wss://auth.nostr1.com
 
   messaging:
     # Gift wraps in flight against the signer at once. A safety limit, not a
@@ -196,7 +189,18 @@ default: &default
     content_model: claude-sonnet-5-5
 
   blossom:
-    server: https://blossom.primal.net
+    # Where media goes when an account has neither its own setting nor a
+    # published server list (kind 10063). The first is tried first; the file is
+    # then copied to the others.
+    servers:
+      - https://blossom.primal.net
+    # At most this many servers per file, whatever the account's list says.
+    max_servers: 4
+    # Keep max_upload_mb below nginx's client_max_body_size (100M here).
+    max_upload_mb: 99
+    max_image_mb: 40
+    # Files one user may have waiting on our disk at once.
+    max_pending_mb: 600
 
   # The native Android app (android/). It talks to /api/v1 and sends its
   # versionCode in X-Emanator-Client; anything older than min_version_code is

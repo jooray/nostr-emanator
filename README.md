@@ -70,8 +70,9 @@ Emanator runs on port **3001** (3000 is reserved for lievik). Override with
 ## Configuration
 
 - `config/emanator.yml` — Nostr relays (incl. NIP-46 `auth_relays`), AI
-  settings (provider, endpoint, model), and the default `blossom.server` for
-  media uploads (per-account override in account settings).
+  settings (provider, endpoint, model), and the default `blossom.servers` and
+  size limits for media uploads (an account's own setting or published server
+  list comes first). Install `ffmpeg` so location data can be removed from videos.
 - `.env` — API keys (see `.env.example`).
 - Billing is off unless `BILLING_API_URL` and `BILLING_API_TOKEN` are set; only the
   hosted instance sets them. See `AGENTS.md`.

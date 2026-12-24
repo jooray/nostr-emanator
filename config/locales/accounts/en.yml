@@ -37,7 +37,7 @@ en:
       personality_help: Define the writing style and personality for AI-generated posts on this account. This guides the tone, vocabulary, and structure of generated content.
       personality_placeholder: Describe the writing personality for this account...
       blossom_label: Blossom media server
-      blossom_help_html: Where attached images/files are uploaded for this account. Leave blank to use the default (%{server}).
+      blossom_help_html: "Where images and videos attached for this account are uploaded. Leave blank to use the account's own published list (kind 10063), or %{server} if it has none."
       cancel: Cancel
       submit: Save Account
 

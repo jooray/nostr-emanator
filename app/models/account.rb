@@ -23,6 +23,7 @@ class Account < ApplicationRecord
   has_many :gift_wraps, dependent: :destroy
   has_many :read_state_slots, dependent: :destroy
   has_one :dm_sync_state, dependent: :destroy
+  has_many :blossom_uploads, dependent: :delete_all
 
   scope :messaging, -> { where(messaging_enabled: true) }
 
@@ -211,37 +212,19 @@ class Account < ApplicationRecord
     Array(Rails.application.config_for(:emanator).dig(:nostr, :dm_indexer_relays))
   end
 
-  # Blossom media server for this account, falling back to the global default.
-  # Normalized to drop any trailing slash so we can append "/upload" etc.
+  # The media server set for this account in Emanator, or nil. Where uploads
+  # really go is Nostr::BlossomServerList's decision.
   def blossom_server
-    raw = settings&.dig("blossom_server").presence || Account.default_blossom_server
-    raw.to_s.strip.sub(%r{/+\z}, "")
+    settings&.dig("blossom_server").to_s.strip.sub(%r{/+\z}, "").presence
   end
 
   # Persisted via account_params (:blossom_server). Stored in the settings JSON.
-  # Changing the server clears the per-server "/media unsupported" cache.
   def blossom_server=(value)
-    normalized = value.to_s.strip.presence
-    self.settings = (settings || {}).merge("blossom_server" => normalized)
-    if settings["blossom_media_unsupported"].present? &&
-       settings["blossom_media_unsupported"] != blossom_server
-      settings.delete("blossom_media_unsupported")
-    end
-  end
-
-  # Whether to attempt the BUD-05 /media endpoint for this account's server.
-  # Defaults to true; set false (cached per-server) after a failed attempt.
-  def blossom_media_supported?
-    settings&.dig("blossom_media_unsupported") != blossom_server
-  end
-
-  def mark_media_unsupported!
-    self.settings = (settings || {}).merge("blossom_media_unsupported" => blossom_server)
-    save!
+    self.settings = (settings || {}).merge("blossom_server" => value.to_s.strip.presence)
   end
 
   def self.default_blossom_server
-    Rails.application.config_for(:emanator).dig(:blossom, :server)
+    Nostr::BlossomServerList.defaults.first
   end
 
   private
@@ -275,8 +258,7 @@ class Account < ApplicationRecord
   end
 
   def blossom_server_must_be_safe
-    configured = settings&.dig("blossom_server").presence
-    return if configured.blank?
+    return if blossom_server.blank?
 
     Security::UrlGuard.validate!(blossom_server, schemes: Security::UrlGuard.http_schemes)
   rescue Security::UrlGuard::UnsafeUrlError => e

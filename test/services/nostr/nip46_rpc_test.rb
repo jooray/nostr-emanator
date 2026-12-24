@@ -193,7 +193,7 @@ class NostrNip46RpcTest < ActiveSupport::TestCase
     end
   end
 
-  def test_a_relay_rejecting_the_request_event_fails_it_immediately
+  def test_every_relay_rejecting_the_request_event_fails_it_immediately
     url = with_relay do |socket, message|
       send_text(socket, [ "OK", message[1]["id"], false, "blocked: no ephemeral events" ].to_json) if message[0] == "EVENT"
     end
@@ -201,8 +201,20 @@ class NostrNip46RpcTest < ActiveSupport::TestCase
     with_rpc(url) do |rpc|
       # Fails on the OK rather than waiting out the timeout — a rejected request
       # event will never reach the signer.
-      error = assert_raises(Nostr::Nip46Rpc::SignerError) { rpc.call("ping", [], timeout: 20) }
+      error = assert_raises(Nostr::Nip46Rpc::RelayRejected) { rpc.call("ping", [], timeout: 20) }
       assert_match(/blocked/, error.message)
+      assert_not_kind_of Nostr::Nip46Rpc::SignerError, error, "the signer never saw it"
+    end
+  end
+
+  def test_one_relay_rejecting_the_request_leaves_the_others_to_deliver_it
+    rejecting = with_relay do |socket, message|
+      send_text(socket, [ "OK", message[1]["id"], false, "rate-limited" ].to_json) if message[0] == "EVENT"
+    end
+    slow = with_signer(delay_first: true) { |request| { "id" => request["id"], "result" => "delivered" } }
+
+    with_relays([ rejecting, slow ]) do |rpc|
+      assert_equal "delivered", rpc.call("ping", [], timeout: 10)
     end
   end
 

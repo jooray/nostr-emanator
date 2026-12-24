@@ -181,20 +181,23 @@ class InteractionsCache
 
     # Returns true if the caller successfully claimed the slot. Atomic-ish via
     # Rails.cache.write(unless_exist:). Good enough for a 30 s throttle window.
-    def claim_inflight(kind, scope)
-      Rails.cache.write(
-        "refresh_inflight_#{kind}_#{scope}",
-        true,
-        expires_in: INFLIGHT_TTL,
-        unless_exist: true
-      )
+    # A job that can run longer passes its own `ttl` and renews as it goes.
+    def claim_inflight(kind, scope, ttl: INFLIGHT_TTL)
+      Rails.cache.write(inflight_key(kind, scope), true, expires_in: ttl, unless_exist: true)
+    end
+
+    # Only for the caller that holds the slot.
+    def renew_inflight(kind, scope, ttl: INFLIGHT_TTL)
+      Rails.cache.write(inflight_key(kind, scope), true, expires_in: ttl)
     end
 
     def release_inflight(kind, scope)
-      Rails.cache.delete("refresh_inflight_#{kind}_#{scope}")
+      Rails.cache.delete(inflight_key(kind, scope))
     end
 
     private
+
+    def inflight_key(kind, scope) = "refresh_inflight_#{kind}_#{scope}"
 
     def wrap(data)
       { data: data, fetched_at: Time.now.to_i }
