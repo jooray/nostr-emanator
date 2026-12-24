@@ -102,7 +102,7 @@ fun AccountEditScreen(nav: NavHostController, id: Long) {
 
                 Field(
                     stringResource(R.string.acc_blossom_label), server, { blossom = it },
-                    help = stringResource(R.string.acc_blossom_help, account.defaultBlossomServer ?: "—"),
+                    help = stringResource(R.string.acc_blossom_help, account.defaultBlossomServer.orEmpty()),
                     placeholder = account.defaultBlossomServer, keyboardType = KeyboardType.Uri,
                 )
 

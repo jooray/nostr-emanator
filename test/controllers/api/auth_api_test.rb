@@ -18,6 +18,8 @@ class AuthApiTest < ActionDispatch::IntegrationTest
     assert_equal 1, json["api_version"]
     assert_includes json["locales"], "sk"
     assert json["android"].key?("min_version_code")
+    assert_equal BlossomUpload::MAX_IMAGE_BYTES, json.dig("limits", "image_max_bytes")
+    assert_equal Media::VideoCleaner.available?, json.dig("media", "cleans_video")
   end
 
   def test_nostrconnect_then_poll_logs_the_app_in_and_imports_the_account

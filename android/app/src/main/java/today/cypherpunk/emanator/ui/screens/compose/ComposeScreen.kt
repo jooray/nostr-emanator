@@ -56,6 +56,7 @@ import androidx.navigation.NavHostController
 import today.cypherpunk.emanator.R
 import today.cypherpunk.emanator.data.Account
 import today.cypherpunk.emanator.data.Billing
+import today.cypherpunk.emanator.media.MediaLinks
 import today.cypherpunk.emanator.media.ShrinkRules
 import today.cypherpunk.emanator.ui.Routes
 import today.cypherpunk.emanator.ui.appViewModel
@@ -66,7 +67,6 @@ import today.cypherpunk.emanator.ui.components.ConsoleScaffold
 import today.cypherpunk.emanator.ui.components.EmptyState
 import today.cypherpunk.emanator.ui.components.Gutter
 import today.cypherpunk.emanator.ui.components.Legend
-import today.cypherpunk.emanator.ui.components.MediaStrip
 import today.cypherpunk.emanator.ui.components.MentionPopup
 import today.cypherpunk.emanator.ui.components.NoteBlock
 import today.cypherpunk.emanator.ui.components.PrimaryButton
@@ -77,7 +77,6 @@ import today.cypherpunk.emanator.ui.components.SecondaryButton
 import today.cypherpunk.emanator.ui.components.SlugButton
 import today.cypherpunk.emanator.ui.components.SlugTone
 import today.cypherpunk.emanator.ui.components.WaitBlock
-import today.cypherpunk.emanator.ui.components.imageUrls
 import today.cypherpunk.emanator.ui.theme.LocalConsole
 import today.cypherpunk.emanator.ui.theme.Palette
 import today.cypherpunk.emanator.ui.theme.Type
@@ -125,7 +124,7 @@ fun ComposeScreen(nav: NavHostController, accountId: Long?, postId: Long?, fromS
         captureUri?.let { if (ok) vm.attach(listOf(it)) }
     }
 
-    ui.videoChoice?.let { VideoChoiceDialog(it, vm::chooseVideoMode) }
+    ui.videoChoice?.let { VideoChoiceDialog(it, ui.cleansVideo == true, vm::chooseVideoMode) }
 
     ConsoleScaffold(
         title = stringResource(if (postId != null) R.string.compose_title_edit else R.string.compose_title_new),
@@ -193,8 +192,9 @@ fun ComposeScreen(nav: NavHostController, accountId: Long?, postId: Long?, fromS
                     style = Type.mono, color = c.muted, modifier = Modifier.weight(1f),
                 )
             }
-            val images = remember(text.text) { imageUrls(text.text) }
-            if (images.isNotEmpty()) MediaStrip(images)
+            val media by vm.media.collectAsState()
+            val linked = remember(text.text) { MediaLinks.find(text.text) }
+            if (linked.isNotEmpty()) AttachedMedia(linked, media, ui.canEdit, vm::describe, vm::removeMedia)
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 SecondaryButton(stringResource(R.string.compose_attach_photos), {
@@ -209,6 +209,12 @@ fun ComposeScreen(nav: NavHostController, accountId: Long?, postId: Long?, fromS
                 }, Modifier.weight(1f), enabled = ui.canEdit)
                 SecondaryButton(stringResource(R.string.compose_attach_files), { pickFiles.launch(UPLOAD_TYPES) }, Modifier.weight(1f), enabled = ui.canEdit)
             }
+            val cleaned = when (ui.cleansVideo) {
+                true -> stringResource(R.string.compose_media_cleaned)
+                false -> stringResource(R.string.compose_media_cleaned_photos)
+                null -> null
+            }
+            Text(listOfNotNull(stringResource(R.string.compose_media_public), cleaned).joinToString(" "), style = Type.small, color = c.muted)
             ui.uploads.forEach { line -> UploadStatus(line) { vm.dismissUpload(line.key) } }
 
             Rule()
@@ -235,7 +241,7 @@ fun ComposeScreen(nav: NavHostController, accountId: Long?, postId: Long?, fromS
 
 /** Asked before a video that could go up unconverted is re-encoded; mirrors the web composer. */
 @Composable
-private fun VideoChoiceDialog(choice: VideoChoice, onChoose: (VideoRules.Mode?) -> Unit) {
+private fun VideoChoiceDialog(choice: VideoChoice, originalIsCleaned: Boolean, onChoose: (VideoRules.Mode?) -> Unit) {
     val c = LocalConsole.current
     AlertDialog(
         onDismissRequest = { onChoose(null) },
@@ -249,7 +255,10 @@ private fun VideoChoiceDialog(choice: VideoChoice, onChoose: (VideoRules.Mode?) 
                 listOf(
                     Triple(VideoRules.Mode.Smaller, R.string.video_choice_smaller, R.string.video_choice_smaller_help),
                     Triple(VideoRules.Mode.Reencode, R.string.video_choice_reencode, R.string.video_choice_reencode_help),
-                    Triple(VideoRules.Mode.Original, R.string.video_choice_original, R.string.video_choice_original_help),
+                    Triple(
+                        VideoRules.Mode.Original, R.string.video_choice_original,
+                        if (originalIsCleaned) R.string.video_choice_original_help else R.string.video_choice_original_uncleaned_help,
+                    ),
                 ).forEach { (mode, label, help) ->
                     Column(Modifier.fillMaxWidth().clickable { onChoose(mode) }.padding(vertical = 10.dp)) {
                         Text(stringResource(label), style = Type.body, color = if (mode == VideoRules.Mode.Smaller) Palette.amber else c.text)
@@ -281,6 +290,7 @@ private fun UploadStatus(line: UploadLine, onDismiss: () -> Unit) {
     }
     val note = when (val n = line.note) {
         is UploadNote.Shrunk -> stringResource(R.string.upload_shrunk, ShrinkRules.humanSize(n.from), ShrinkRules.humanSize(n.to))
+        UploadNote.Converted -> stringResource(R.string.upload_converted)
         is UploadNote.KeptOriginal -> stringResource(R.string.upload_kept_original, ShrinkRules.humanSize(n.original), ShrinkRules.humanSize(n.reencoded))
         null -> null
     }
@@ -296,14 +306,17 @@ private fun UploadStatus(line: UploadLine, onDismiss: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(line.name, style = Type.small, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            Text(message, style = Type.small, color = if (failed) c.redText else c.legend, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
-            if (failed) {
+            Text(line.name, style = Type.small, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = failed))
+            if (!failed) {
+                Text(message, style = Type.small, color = c.legend, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+            } else {
                 IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close), tint = c.muted)
                 }
             }
         }
+        // An explanation can be long, so it gets its own lines.
+        if (failed) Text(message, style = Type.small, color = c.redText)
         if (!failed) {
             val barModifier = Modifier.fillMaxWidth().height(4.dp)
             if (percent != null) {

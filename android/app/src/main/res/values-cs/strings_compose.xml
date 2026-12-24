@@ -26,6 +26,7 @@
 
     <string name="upload_encoding">Překódovávám… %1$d %%</string>
     <string name="upload_shrunk">%1$s → %2$s</string>
+    <string name="upload_converted">Převedeno do JPEG, protože původní formát většina Nostr klientů nezobrazí.</string>
     <string name="upload_kept_original">Zůstal originál (%1$s), překódovaná kopie vyšla větší: %2$s.</string>
     <string name="video_choice_title">Nahrát video tak, jak je?</string>
     <string name="video_choice_help">Je dost malé na to, aby šlo nahoru bez konverze. Překódování vyrobí MP4, které přehraje každý Nostr klient, a odstraní polohu i údaje o fotoaparátu.</string>
@@ -34,7 +35,8 @@
     <string name="video_choice_reencode">Překódované video</string>
     <string name="video_choice_reencode_help">Vždy nahrát zkonvertované MP4</string>
     <string name="video_choice_original">Původní video</string>
-    <string name="video_choice_original_help">Nahrát soubor beze změny, i s metadaty</string>
+    <string name="video_choice_original_help">Nahrát obraz a zvuk beze změny, jen bez polohy a údajů o fotoaparátu</string>
+    <string name="video_choice_original_uncleaned_help">Nahrát soubor beze změny, i s polohou a údaji o fotoaparátu, pokud je obsahuje</string>
     <string name="video_choice_cancel">Nenahrávat</string>
     <string name="upload_preparing">Připravuji…</string>
     <string name="upload_sending">Posílám do Emanatoru… %1$d %%</string>
@@ -43,6 +45,17 @@
     <string name="upload_too_large">Příliš velké (%1$s). Limit je %2$s.</string>
     <string name="upload_failed">Nahrání selhalo</string>
     <string name="upload_timed_out">Nahrávání vypršelo</string>
+    <string name="compose_media_public">Přiložené soubory jdou na veřejné mediální servery hned, ještě před zveřejněním příspěvku. Otevře je každý, kdo má odkaz, a odebráním z příspěvku se ze serveru nesmažou.</string>
+    <string name="compose_media_cleaned">Polohu a údaje o fotoaparátu z fotek a videí nejdřív odstraníme.</string>
+    <string name="compose_media_cleaned_photos">Polohu a údaje o fotoaparátu nejdřív odstraníme z fotek, z videí jen při překódování.</string>
+    <string name="media_alt_label">Popis</string>
+    <string name="media_alt_placeholder">Pro lidi, kteří to nevidí</string>
+    <string name="media_remove">Odebrat</string>
+    <string name="media_stored_on">Uloženo na %1$s</string>
+    <string name="media_not_on">Neuloženo na %1$s</string>
+    <string name="media_metadata_kept">Polohu a údaje o fotoaparátu se z tohoto souboru nepodařilo odstranit.</string>
+    <string name="media_picture">Obrázek</string>
+    <string name="media_video">Video</string>
 
     <string name="ai_heading">Generování pomocí AI</string>
     <string name="ai_help">Popiš, co chceš napsat, a nech AI vygenerovat obsah.</string>

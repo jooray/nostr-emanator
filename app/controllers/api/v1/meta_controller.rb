@@ -18,6 +18,7 @@ module Api
           android: AndroidApp.release_info,
           limits: {
             upload_max_bytes: BlossomUpload::MAX_BYTES,
+            image_max_bytes: BlossomUpload::MAX_IMAGE_BYTES,
             personality_max_length: Account::MAX_PERSONALITY_LENGTH
           },
           media: {
@@ -26,7 +27,10 @@ module Api
             quality_range: [ MediaPreferences::QUALITY_RANGE.min, MediaPreferences::QUALITY_RANGE.max ],
             video_resolutions: MediaPreferences::VIDEO_RESOLUTIONS,
             video_qualities: MediaPreferences::VIDEO_QUALITIES,
-            video_bits_per_pixel: MediaPreferences::VIDEO_BITS_PER_PIXEL
+            video_bits_per_pixel: MediaPreferences::VIDEO_BITS_PER_PIXEL,
+            # Whether location and camera data come out of a video that is
+            # uploaded unconverted (this server has ffmpeg).
+            cleans_video: Media::VideoCleaner.available?
           }
         }
       end

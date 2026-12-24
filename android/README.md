@@ -15,7 +15,12 @@ agree about what an action does.
 - **Photos shrunk on the phone.** Blossom servers store exactly the bytes they
   receive, so the app resizes and re-encodes photos *before* uploading, which also
   removes EXIF/GPS metadata. The rules and settings are shared with the web
-  composer (Settings → Photo uploads).
+  composer (Settings → Photo uploads). HEIC, AVIF and BMP are always converted,
+  because the server refuses them.
+- **Media with descriptions.** Every picture or video in a post gets a preview, a
+  description field and the list of media servers that have it.
+- **12- or 24-hour clock.** Follows the phone, or the choice in Settings, which is
+  shared with the web.
 - **Local first.** Every screen opens from the copy kept on the phone, then
   refreshes.
 - **Everything else the web has**: dashboard, posts, scheduling with reposts,

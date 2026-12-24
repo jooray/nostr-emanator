@@ -57,6 +57,7 @@
     <string name="acc_no_write_relays">Nenašli sa žiadne zápisové relaye. Ťukni na „Obnoviť relaye“ a načítaj ich zo siete.</string>
     <string name="acc_signer_relay">Relay podpisovača</string>
     <string name="acc_blossom_server">Mediálny server</string>
+    <string name="acc_blossom_automatic">Automaticky: zverejnený zoznam účtu alebo %1$s</string>
     <string name="acc_danger_zone">Nebezpečná zóna</string>
     <string name="acc_remove_help">Toto odstráni spárovanie účtu aj všetky súvisiace príspevky.</string>
     <string name="acc_remove_confirm">Naozaj? Toto odstráni účet aj všetky jeho príspevky.</string>
@@ -75,7 +76,7 @@
     <string name="acc_markdown">Podporuje Markdown</string>
     <string name="acc_char_count">%1$d / %2$d</string>
     <string name="acc_blossom_label">Mediálny server Blossom</string>
-    <string name="acc_blossom_help">Kam sa pre tento účet nahrávajú priložené obrázky a súbory. Nechaj prázdne, ak chceš použiť predvolený server (%1$s).</string>
+    <string name="acc_blossom_help">Kam sa nahrávajú obrázky a videá priložené pre tento účet. Ak pole necháš prázdne, použije sa zoznam serverov, ktorý má účet zverejnený (kind 10063), a ak žiadny nemá, tak %1$s.</string>
     <string name="acc_save">Uložiť účet</string>
 
     <string name="acc_profile_title">Nostr profil</string>

@@ -41,8 +41,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -96,6 +98,8 @@ import today.cypherpunk.emanator.ui.theme.LocalConsole
 import today.cypherpunk.emanator.ui.theme.Palette
 import today.cypherpunk.emanator.ui.theme.Type
 import today.cypherpunk.emanator.util.AppLocale
+import today.cypherpunk.emanator.util.ClockFormat
+import today.cypherpunk.emanator.util.LocalUse24Hour
 import java.time.ZoneId
 
 @Composable
@@ -105,7 +109,15 @@ fun EmanatorRoot(container: AppContainer) {
     val me by container.me.collectAsState()
     val themePref = me?.user?.settings?.theme ?: container.prefs.theme
 
-    CompositionLocalProvider(LocalContainer provides container) {
+    // Read again on resume: the phone's 24-hour switch is changed outside the app.
+    var phoneUses24Hour by remember { mutableStateOf(ClockFormat.phoneUses24Hour(container.context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { phoneUses24Hour = ClockFormat.phoneUses24Hour(container.context) }
+    val timeFormat = me.let { if (it != null) it.user.settings.timeFormat else container.prefs.timeFormat }
+
+    CompositionLocalProvider(
+        LocalContainer provides container,
+        LocalUse24Hour provides ClockFormat.use24Hour(timeFormat, phoneUses24Hour),
+    ) {
         EmanatorTheme(themePref) {
             when {
                 upgrade != null -> UpdateRequiredScreen(upgrade!!)
@@ -131,7 +143,6 @@ private fun SignedIn(container: AppContainer) {
         try {
             val me = container.api.me()
             container.setMe(me)
-            container.prefs.theme = me.user.settings.theme
             syncZoneAndLanguage(container, me.user.settings.timezone, me.user.settings.locale, activity)
         } catch (_: ApiException) {
         }

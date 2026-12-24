@@ -27,6 +27,7 @@
 
     <string name="upload_encoding">Re-encoding… %1$d%%</string>
     <string name="upload_shrunk">%1$s → %2$s</string>
+    <string name="upload_converted">Converted to JPEG, because most Nostr clients cannot show the original format.</string>
     <string name="upload_kept_original">Kept the original (%1$s). The re-encoded copy came out bigger: %2$s.</string>
     <string name="video_choice_title">Upload this video as it is?</string>
     <string name="video_choice_help">It is small enough to go up without converting. Re-encoding makes an MP4 every Nostr client plays and drops location and camera metadata.</string>
@@ -35,7 +36,8 @@
     <string name="video_choice_reencode">Re-encoded video</string>
     <string name="video_choice_reencode_help">Always upload the converted MP4</string>
     <string name="video_choice_original">Original video</string>
-    <string name="video_choice_original_help">Upload the file untouched, metadata included</string>
+    <string name="video_choice_original_help">Upload the picture and sound untouched, without location and camera data</string>
+    <string name="video_choice_original_uncleaned_help">Upload the file untouched, including any location and camera data</string>
     <string name="video_choice_cancel">Don\'t upload</string>
     <string name="upload_preparing">Preparing…</string>
     <string name="upload_sending">Sending to Emanator… %1$d%%</string>
@@ -44,6 +46,17 @@
     <string name="upload_too_large">Too large (%1$s). The limit is %2$s.</string>
     <string name="upload_failed">Upload failed</string>
     <string name="upload_timed_out">Upload timed out</string>
+    <string name="compose_media_public">Attached files go to public media servers right away, before the post is published. Anyone with the link can open them, and removing a file from the post does not delete it there.</string>
+    <string name="compose_media_cleaned">Location and camera data are taken out of photos and videos first.</string>
+    <string name="compose_media_cleaned_photos">Location and camera data are taken out of photos first, and out of videos only when they are re-encoded.</string>
+    <string name="media_alt_label">Description</string>
+    <string name="media_alt_placeholder">Describe it for people who cannot see it</string>
+    <string name="media_remove">Remove</string>
+    <string name="media_stored_on">Stored on %1$s</string>
+    <string name="media_not_on">Not stored on %1$s</string>
+    <string name="media_metadata_kept">Location and camera data could not be removed from this file.</string>
+    <string name="media_picture">Picture</string>
+    <string name="media_video">Video</string>
 
     <string name="ai_heading">AI generation</string>
     <string name="ai_help">Describe what you want to post and let AI generate content for you.</string>
@@ -91,10 +104,10 @@
     <string name="schedule_filter">Filter by name, npub or pubkey</string>
     <string name="schedule_no_match">No identity matches that.</string>
     <string name="schedule_already">Already scheduled</string>
-    <string name="schedule_reposts_none">No reposts — one approval, for the post itself.</string>
+    <string name="schedule_reposts_none">No reposts: one approval, for the post itself.</string>
     <plurals name="schedule_reposts_selected">
-        <item quantity="one">%1$d repost — %2$d separate approvals in your signer, one after another.</item>
-        <item quantity="other">%1$d reposts — %2$d separate approvals in your signer, one after another.</item>
+        <item quantity="one">%1$d repost: %2$d separate approvals in your signer, one after another.</item>
+        <item quantity="other">%1$d reposts: %2$d separate approvals in your signer, one after another.</item>
     </plurals>
     <string name="schedule_max_delay">Maximum delay for reposts (hours)</string>
     <string name="schedule_max_delay_help">Reposts will be randomly spread out within this time window after the original post is published.</string>

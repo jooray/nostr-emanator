@@ -29,6 +29,8 @@ data class PreparedFile(
     val shrunk: Boolean,
     /** Set when a video was re-encoded but the original went up, being smaller. */
     val reencodedBytes: Long? = null,
+    /** Only the format changed, because the server would refuse the original. */
+    val converted: Boolean = false,
 ) {
     val bytes: Long get() = file.length()
 }
@@ -102,12 +104,11 @@ class ImageShrinker(private val context: Context) {
 
         try {
             val outMime = ShrinkRules.outputMime(mode, settings) ?: return@withContext untouched
-            val (bitmap, scaled) = decode(original, settings.maxEdge) ?: return@withContext untouched
+            val (bitmap, scaled) = decode(original, ShrinkRules.maxEdge(mode, settings)) ?: return@withContext untouched
             val ready = if (outMime == "image/jpeg" && bitmap.hasAlpha()) flattenOnWhite(bitmap) else bitmap
             val outName = ShrinkRules.rename(name, outMime)
             val out = File(dir, "${UUID.randomUUID()}-${ShrinkRules.safeFileName(outName)}")
-            val quality = if (mode == ShrinkRules.Mode.Lossless) 100 else ShrinkRules.quality(settings)
-            out.outputStream().use { stream -> ready.compress(format(outMime), quality, stream) }
+            out.outputStream().use { stream -> ready.compress(format(outMime), ShrinkRules.quality(mode, settings), stream) }
             if (ready !== bitmap) ready.recycle()
             bitmap.recycle()
 
@@ -117,12 +118,13 @@ class ImageShrinker(private val context: Context) {
             } else {
                 val originalBytes = original.length()
                 original.delete()
-                PreparedFile(out, outName, outMime, originalBytes, shrunk = true)
+                PreparedFile(out, outName, outMime, originalBytes, shrunk = true, converted = mode == ShrinkRules.Mode.Convert)
             }
         } catch (e: Exception) {
             untouched
         } catch (e: OutOfMemoryError) {
-            // A huge panorama on a small phone: upload it as it is.
+            // A huge panorama on a small phone: upload it as it is. (A HEIC is
+            // then refused by the server, with a message saying what to do.)
             untouched
         }
     }

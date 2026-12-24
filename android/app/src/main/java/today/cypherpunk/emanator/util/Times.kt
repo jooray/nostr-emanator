@@ -5,8 +5,11 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
+import java.time.temporal.ChronoField
 import java.util.Locale
 
 /** API times are ISO8601 UTC; everything is shown in the phone's zone. */
@@ -17,17 +20,40 @@ object Times {
 
     fun iso(time: ZonedDateTime): String = time.toInstant().toString()
 
-    fun hour(time: ZonedDateTime?): String =
-        time?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "--:--"
+    /** "14:30", or "2:30 PM" on a 12-hour clock ([LocalUse24Hour]). */
+    fun hour(time: ZonedDateTime?, use24Hour: Boolean): String =
+        time?.format(DateTimeFormatterBuilder().appendClock(use24Hour).toFormatter(Locale.ROOT)) ?: "--:--"
 
     fun dayMonth(time: ZonedDateTime): String =
         time.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
 
-    fun dateTime(time: ZonedDateTime?): String =
-        time?.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(Locale.getDefault())) ?: ""
+    /** Date and time in the language's own order, with the hour on the chosen clock. */
+    fun dateTime(time: ZonedDateTime?, use24Hour: Boolean, locale: Locale = Locale.getDefault()): String {
+        if (time == null) return ""
+        val pattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+            FormatStyle.MEDIUM, FormatStyle.SHORT, IsoChronology.INSTANCE, locale,
+        )
+        val clock = ClockInPattern.find(pattern)
+            ?: return "${date(time, locale)} ${hour(time, use24Hour)}"
+        return time.format(
+            DateTimeFormatterBuilder()
+                .appendPattern(pattern.substring(0, clock.range.first))
+                .appendClock(use24Hour)
+                .appendPattern(pattern.substring(clock.range.last + 1))
+                .toFormatter(locale),
+        )
+    }
 
-    fun date(time: ZonedDateTime?): String =
-        time?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())) ?: ""
+    // The hour, minutes and any AM/PM of a localized pattern such as "d MMM y, H:mm".
+    private val ClockInPattern = Regex("(?:[aB]+[ \u00A0\u202F]*)?[Hh]{1,2}[:.]mm(?:[ \u00A0\u202F]*[aB]+)?")
+
+    // "AM"/"PM" in every language, as on the web and in the time picker.
+    private fun DateTimeFormatterBuilder.appendClock(use24Hour: Boolean) =
+        if (use24Hour) appendPattern("HH:mm")
+        else appendPattern("h:mm ").appendText(ChronoField.AMPM_OF_DAY, mapOf(0L to "AM", 1L to "PM"))
+
+    fun date(time: ZonedDateTime?, locale: Locale = Locale.getDefault()): String =
+        time?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) ?: ""
 
     fun isToday(time: ZonedDateTime) = time.toLocalDate() == LocalDate.now()
     fun isTomorrow(time: ZonedDateTime) = time.toLocalDate() == LocalDate.now().plusDays(1)

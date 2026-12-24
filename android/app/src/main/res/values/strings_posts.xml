@@ -8,7 +8,7 @@
     <string name="dash_pair_account">Pair an account</string>
     <string name="dash_waiting_on_you">Waiting on you</string>
     <string name="dash_barely_reached_heading">Barely reached the network</string>
-    <string name="dash_barely_reached_help">One relay or none accepted these, so almost nobody can see them. Rebroadcast sends the same signed event again — it is not re-signed.</string>
+    <string name="dash_barely_reached_help">One relay or none accepted these, so almost nobody can see them. Rebroadcast sends the same signed event again, without a new signature.</string>
     <string name="dash_never_went_out">Never went out</string>
     <string name="dash_scheduled">Scheduled</string>
     <string name="dash_all_posts">All posts</string>
@@ -41,15 +41,15 @@
     <string name="post_delete">Delete</string>
     <string name="post_delete_confirm">Are you sure you want to delete this post?</string>
     <string name="post_actions">Actions</string>
-    <string name="signing_signed_and_held">Signed and held. Nothing else is needed from you — it publishes at its scheduled time on its own.</string>
+    <string name="signing_signed_and_held">Signed and held. Nothing else is needed from you: it publishes at its scheduled time on its own.</string>
     <string name="signing_not_signed">Not signed</string>
     <string name="signing_no_signature">Your signer did not return a signature.</string>
     <string name="signing_ask_again">Ask again</string>
     <string name="signing_time_elapsed">Time elapsed</string>
-    <string name="signing_past_two_minutes">Past two minutes. Amber has probably stopped waiting — check your phone, then ask again.</string>
+    <string name="signing_past_two_minutes">Past two minutes. Amber has probably stopped waiting. Check your phone, then ask again.</string>
     <string name="signing_one_approval_queued">One approval is queued, for the post itself.</string>
     <string name="publish_rebroadcast">Rebroadcast</string>
-    <string name="publish_partial_explanation">The event is live on the relays that accepted it, but anyone reading only %1$s will not see it. Rebroadcast sends the same signed event again — it is not re-signed.</string>
+    <string name="publish_partial_explanation">The event is live on the relays that accepted it, but anyone reading only %1$s will not see it. Rebroadcast sends the same signed event again, without a new signature.</string>
     <string name="publish_accepted">Accepted</string>
     <string name="publish_never_went_out">Never went out</string>
     <string name="publish_try_again">Try again</string>
@@ -106,7 +106,7 @@
     <string name="post_share_on_x">Share on X</string>
     <string name="post_share_on_facebook">Share on Facebook</string>
     <string name="post_share_on_linkedin">Share on LinkedIn</string>
-    <string name="post_share_copied">Copied — paste it</string>
+    <string name="post_share_copied">Copied. Paste it there.</string>
     <string name="post_approve_in_signer">Approve the request in your signer app. Signing continues in the background, you can leave this screen.</string>
     <string name="post_relays">Relays</string>
     <string name="posts_all_accounts">All accounts</string>

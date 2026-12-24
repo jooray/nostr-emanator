@@ -63,6 +63,7 @@ import today.cypherpunk.emanator.ui.theme.LocalConsole
 import today.cypherpunk.emanator.ui.theme.Palette
 import today.cypherpunk.emanator.ui.theme.Type
 import today.cypherpunk.emanator.util.Links
+import today.cypherpunk.emanator.util.LocalUse24Hour
 import today.cypherpunk.emanator.util.Times
 
 /**
@@ -271,7 +272,7 @@ private fun LazyListScope.recentEvents(
             ) {
                 RichContent(event.content, event.references, style = Type.bodyDense, maxLines = 10)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Times.dateTime(Times.parse(event.createdAt)), style = Type.mono, color = LocalConsole.current.muted, modifier = Modifier.weight(1f))
+                    Text(Times.dateTime(Times.parse(event.createdAt), LocalUse24Hour.current), style = Type.mono, color = LocalConsole.current.muted, modifier = Modifier.weight(1f))
                     event.nevent?.let { nevent ->
                         SlugButton(stringResource(R.string.action_copy_nevent), { Links.copy(context, "nevent", nevent) })
                     }
@@ -344,7 +345,12 @@ private fun SettingsSection(account: Account, nav: NavHostController, onRefreshP
         )
         if (account.readRelays.isNotEmpty()) Readout(stringResource(R.string.acc_read_relays), account.readRelays.joinToString("\n"), mono = true)
         account.signerRelay?.let { Readout(stringResource(R.string.acc_signer_relay), it, mono = true) }
-        account.blossomServer?.let { Readout(stringResource(R.string.acc_blossom_server), it, mono = true) }
+        val ownServer = account.blossomServerOverride?.ifBlank { null }
+        Readout(
+            stringResource(R.string.acc_blossom_server),
+            ownServer ?: stringResource(R.string.acc_blossom_automatic, account.defaultBlossomServer.orEmpty().removePrefix("https://")),
+            mono = ownServer != null,
+        )
         account.personality?.takeIf { it.isNotBlank() }?.let {
             Readout(stringResource(R.string.acc_personality), if (it.length > 400) it.take(400) + "…" else it)
         }

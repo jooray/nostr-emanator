@@ -12,6 +12,11 @@
     <string name="set_theme_system">System</string>
     <string name="set_theme_light">Light</string>
     <string name="set_theme_dark">Dark</string>
+    <string name="set_time_format">Time format</string>
+    <string name="set_time_format_help">Applies to every time you see or pick, on the web too. In the app, Automatic follows this phone\'s clock.</string>
+    <string name="set_time_format_automatic">Automatic</string>
+    <string name="set_time_format_12">12-hour (%1$s)</string>
+    <string name="set_time_format_24">24-hour (%1$s)</string>
     <string name="set_timezone">Time zone</string>
     <string name="set_timezone_help">Follows this phone, so scheduled times read the same everywhere.</string>
     <string name="set_event_viewer">Event viewer</string>
@@ -21,9 +26,9 @@
     <string name="set_x_share">Share on X</string>
     <string name="set_x_share_help">Adds a button to every post that opens x.com with the note already written.</string>
     <string name="set_facebook_share">Share on Facebook</string>
-    <string name="set_facebook_share_help">Facebook takes no text from a link: the button shares the note into the Facebook app, or — when that app is not installed — copies it and opens Facebook to paste.</string>
+    <string name="set_facebook_share_help">Facebook takes no text from a link: the button shares the note into the Facebook app, or copies it, when that app is not installed, and opens Facebook to paste.</string>
     <string name="set_linkedin_share">Share on LinkedIn</string>
-    <string name="set_linkedin_share_help">LinkedIn takes no text from a link either: the button shares the note into the LinkedIn app, or — when that app is not installed — copies it and opens LinkedIn to paste.</string>
+    <string name="set_linkedin_share_help">LinkedIn takes no text from a link either: the button shares the note into the LinkedIn app, or copies it, when that app is not installed, and opens LinkedIn to paste.</string>
     <string name="set_custom_relays">Custom relays</string>
     <string name="set_custom_relays_help">These relays will receive every post you publish, in addition to each account\'s NIP-65 write relays.</string>
     <string name="set_custom_relays_label">Relay URLs (one per line)</string>
@@ -46,6 +51,7 @@
     <string name="media_format_jpeg">JPEG (works everywhere)</string>
     <string name="media_format_webp">WebP (smaller)</string>
     <string name="media_lossless_note">Screenshots and images with transparency stay lossless PNG. Animated GIFs are uploaded as they are.</string>
+    <string name="media_heic_note">HEIC, AVIF and BMP pictures are always converted, even with shrinking off, because most Nostr clients cannot show them.</string>
     <string name="media_video_title">Videos</string>
     <string name="media_video_compress">Re-encode videos before uploading</string>
     <string name="media_video_resolution">Resolution</string>
@@ -68,8 +74,8 @@
 
     <string name="mcp_title">API tokens (MCP)</string>
     <string name="mcp_intro">Connect an AI agent to Emanator over the Model Context Protocol. Point your MCP client at %1$s and send the token as \"Authorization: Bearer &lt;token&gt;\".</string>
-    <string name="mcp_warning">A token can post as you. It reads your accounts and posts, creates drafts, and schedules posts that are then signed and published automatically under any of your paired identities, without a further approval step — because your signer approves kind-1 notes without prompting. Treat a token like a posting key: hand it only to an agent you would let speak as these accounts, and revoke it here the moment you stop trusting it.</string>
-    <string name="mcp_created">Token %1$s created. Copy it now — it will not be shown again.</string>
+    <string name="mcp_warning">A token can post as you. It reads your accounts and posts, creates drafts, and schedules posts that are then signed and published automatically under any of your paired identities, without a further approval step, because your signer approves kind-1 notes without prompting. Treat a token like a posting key: hand it only to an agent you would let speak as these accounts, and revoke it here the moment you stop trusting it.</string>
+    <string name="mcp_created">Token %1$s created. Copy it now. It will not be shown again.</string>
     <string name="mcp_name_label">Token name</string>
     <string name="mcp_name_placeholder">e.g. content-agent</string>
     <string name="mcp_expires_label">Expires</string>

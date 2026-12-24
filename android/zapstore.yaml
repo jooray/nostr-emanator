@@ -9,7 +9,7 @@ description: |
 
   The app works with the same Emanator server as the website, so drafts, schedules, private messages and settings are shared between them.
 
-  Photos are resized and stripped of location and camera metadata on the phone before upload. Media servers keep exactly the bytes they receive, so this is the only point where it can be done.
+  Attached photos and videos go to the media servers of the account, and the app shows which of them have the file. Add a description to each one for people who cannot see it. Photos are resized on the phone and lose their location and camera metadata before upload.
 
   Logins and account pairing go through Amber on the same phone, with no QR code to scan. Without a signer on the phone, the QR code for one on another device shows up right away. Emanator never sees your private key.
 

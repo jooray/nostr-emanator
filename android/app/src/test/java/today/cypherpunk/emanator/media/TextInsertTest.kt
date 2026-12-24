@@ -28,4 +28,16 @@ class TextInsertTest {
         val second = TextInsert.insert(first.text, first.caret, "u2")
         assertEquals("x $url u2", second.text)
     }
+
+    @Test fun thePlaceFollowsEditsMadeWhileUploading() {
+        val text = "Morning $url at the pier"
+        val point = "Morning $url".length
+        val removed = MediaLinks.remove(text, url)
+        assertEquals("Morning at the pier", removed)
+        assertEquals("Morning u2 at the pier", TextInsert.insert(removed, TextInsert.follow(text, removed, point), "u2").text.replace("  ", " "))
+        assertEquals(5, TextInsert.follow("one two", "one, two", 4))
+        assertEquals(3, TextInsert.follow("one two", "one two three", 3))
+        assertEquals(0, TextInsert.follow("one two", "", 5))
+        assertEquals(4, TextInsert.follow("aaaa", "aaaaa", 4))
+    }
 }

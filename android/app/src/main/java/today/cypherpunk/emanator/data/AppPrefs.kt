@@ -22,12 +22,17 @@ class AppPrefs(context: Context) {
         get() = prefs.getString("theme", "system") ?: "system"
         set(value) = prefs.edit().putString("theme", value).apply()
 
+    /** "12", "24" or null (automatic), mirrored from the user's setting like the theme. */
+    var timeFormat: String?
+        get() = prefs.getString("time_format", null)
+        set(value) = prefs.edit().putString("time_format", value).apply()
+
     /** The last account picked in the composer, so it is preselected next time. */
     var lastAccountId: Long
         get() = prefs.getLong("last_account_id", 0L)
         set(value) = prefs.edit().putLong("last_account_id", value).apply()
 
     fun clearUserState() {
-        prefs.edit().remove("last_account_id").apply()
+        prefs.edit().remove("last_account_id").remove("time_format").apply()
     }
 }

@@ -10,6 +10,11 @@
     <string name="set_theme_system">Podľa systému</string>
     <string name="set_theme_light">Svetlý</string>
     <string name="set_theme_dark">Tmavý</string>
+    <string name="set_time_format">Formát času</string>
+    <string name="set_time_format_help">Platí pre každý čas, ktorý vidíš alebo vyberáš, aj na webe. Možnosť „Automaticky“ sa v aplikácii riadi nastavením telefónu.</string>
+    <string name="set_time_format_automatic">Automaticky</string>
+    <string name="set_time_format_12">12-hodinový (%1$s)</string>
+    <string name="set_time_format_24">24-hodinový (%1$s)</string>
     <string name="set_timezone">Časové pásmo</string>
     <string name="set_timezone_help">Riadi sa týmto telefónom, aby naplánované časy všade sedeli.</string>
     <string name="set_event_viewer">Prehliadač udalostí</string>
@@ -19,9 +24,9 @@
     <string name="set_x_share">Zdieľať na X</string>
     <string name="set_x_share_help">Pridá k príspevku tlačidlo, ktoré otvorí x.com s poznámkou už napísanou.</string>
     <string name="set_facebook_share">Zdieľať na Facebooku</string>
-    <string name="set_facebook_share_help">Facebook nevie prevziať text z odkazu: tlačidlo pošle poznámku do Facebook appky, alebo — keď appka nie je nainštalovaná — ju skopíruje a otvorí Facebook, kde ju vložíš.</string>
+    <string name="set_facebook_share_help">Facebook nevie prevziať text z odkazu: tlačidlo pošle poznámku do Facebook appky, alebo ju skopíruje, keď appka nie je nainštalovaná, a otvorí Facebook, kde ju vložíš.</string>
     <string name="set_linkedin_share">Zdieľať na LinkedIne</string>
-    <string name="set_linkedin_share_help">LinkedIn tiež nevie prevziať text z odkazu: tlačidlo pošle poznámku do LinkedIn appky, alebo — keď appka nie je nainštalovaná — ju skopíruje a otvorí LinkedIn, kde ju vložíš.</string>
+    <string name="set_linkedin_share_help">LinkedIn tiež nevie prevziať text z odkazu: tlačidlo pošle poznámku do LinkedIn appky, alebo ju skopíruje, keď appka nie je nainštalovaná, a otvorí LinkedIn, kde ju vložíš.</string>
     <string name="set_custom_relays">Vlastné relaye</string>
     <string name="set_custom_relays_help">Tieto relaye dostanú každý príspevok, ktorý zverejníš, popri zápisových relayoch NIP-65 každého účtu.</string>
     <string name="set_custom_relays_label">URL adresy relayov (jedna na riadok)</string>
@@ -44,6 +49,7 @@
     <string name="media_format_jpeg">JPEG (funguje všade)</string>
     <string name="media_format_webp">WebP (menší)</string>
     <string name="media_lossless_note">Snímky obrazovky a obrázky s priehľadnosťou zostávajú v bezstratovom PNG. Animované GIFy sa nahrajú bez zmeny.</string>
+    <string name="media_heic_note">Obrázky HEIC, AVIF a BMP sa skonvertujú vždy, aj s vypnutým zmenšovaním, lebo ich väčšina Nostr klientov nezobrazí.</string>
     <string name="media_video_title">Videá</string>
     <string name="media_video_compress">Pred nahraním videá prekóduj</string>
     <string name="media_video_resolution">Rozlíšenie</string>

@@ -54,6 +54,7 @@
     <string name="acc_no_write_relays">No se encontraron relays de escritura. Toca «Actualizar relays» para obtenerlos de la red.</string>
     <string name="acc_signer_relay">Relay del firmante</string>
     <string name="acc_blossom_server">Servidor multimedia</string>
+    <string name="acc_blossom_automatic">Automático: la lista publicada de la cuenta o %1$s</string>
     <string name="acc_danger_zone">Zona de peligro</string>
     <string name="acc_remove_help">Esto eliminará la vinculación de la cuenta y todas sus publicaciones asociadas.</string>
     <string name="acc_remove_confirm">¿Seguro? Esto eliminará la cuenta y todas sus publicaciones.</string>
@@ -72,7 +73,7 @@
     <string name="acc_markdown">Admite Markdown</string>
     <string name="acc_char_count">%1$d / %2$d</string>
     <string name="acc_blossom_label">Servidor multimedia Blossom</string>
-    <string name="acc_blossom_help">Dónde se suben las imágenes y archivos adjuntos de esta cuenta. Déjalo en blanco para usar el predeterminado (%1$s).</string>
+    <string name="acc_blossom_help">Dónde se suben las imágenes y los vídeos adjuntos de esta cuenta. Si lo dejas en blanco, se usa la lista de servidores que la cuenta tiene publicada (kind 10063) o, si no tiene ninguna, %1$s.</string>
     <string name="acc_save">Guardar cuenta</string>
 
     <string name="acc_profile_title">Perfil de Nostr</string>

@@ -28,7 +28,7 @@
         <item quantity="one">%d account cannot message yet</item>
         <item quantity="other">%d accounts cannot message yet</item>
     </plurals>
-    <string name="msg_repair_hint">Paired before private messaging existed — re-pair to grant it. Posting is unaffected.</string>
+    <string name="msg_repair_hint">Paired before private messaging existed. Re-pair to grant it. Posting is unaffected.</string>
     <string name="msg_repair_explanation">Their signers never granted permission to encrypt, seal or decrypt messages. Re-pairing keeps each account\'s posts, schedule and settings.</string>
     <string name="msg_re_pair">Re-pair</string>
     <string name="msg_enable_messaging">Enable messaging</string>
@@ -39,11 +39,11 @@
         <item quantity="other">%d accounts not relay-authenticated</item>
     </plurals>
     <plurals name="msg_still_arrive">
-        <item quantity="one">Messages still arrive through your other relays — anything stored only on this one may be missing.</item>
-        <item quantity="other">Messages still arrive through your other relays — anything stored only on these may be missing.</item>
+        <item quantity="one">Messages still arrive through your other relays, but anything stored only on this one may be missing.</item>
+        <item quantity="other">Messages still arrive through your other relays, but anything stored only on these may be missing.</item>
     </plurals>
     <string name="msg_auth_explainer">These relays hand your messages only to an authenticated client, and your signer has not completed that handshake yet.</string>
-    <string name="msg_auth_missed_prompt">If Amber prompted you and you missed it, just wait — it retries. When it asks, Authentication scope → All relays stops it asking again.</string>
+    <string name="msg_auth_missed_prompt">If Amber prompted you and you missed it, just wait. It retries. When it asks, Authentication scope → All relays stops it asking again.</string>
     <string name="msg_auth_whitelist">If it never prompts, check Settings → Client auth whitelist in Amber. While that list is non-empty, Amber rejects relay-auth requests from any host that is not on it, without asking. Either add %1$s to the list, or clear the list so Amber asks you instead.</string>
 
     <!-- Inbox row (web: conversations.conversation_row) -->
@@ -79,16 +79,16 @@
     <string name="comp_unavailable">This account\'s signer has not granted messaging permissions yet.</string>
     <string name="comp_checking">Checking where this person receives private messages…</string>
     <string name="comp_no_inbox_title">This person has not published a DM inbox</string>
-    <string name="comp_no_inbox_body">Your message is still fully encrypted and your identity stays hidden, but it goes to relays they never designated for messages — so it may not arrive. Clients with no private-messaging support at all (Primal, Damus) will not look for it.</string>
-    <string name="comp_strong_best_effort">Strong encryption — best-effort delivery</string>
+    <string name="comp_no_inbox_body">Your message is still fully encrypted and your identity stays hidden, but it goes to relays they never designated for messages, so it may not arrive. Clients with no private-messaging support at all (Primal, Damus) will not look for it.</string>
+    <string name="comp_strong_best_effort">Strong encryption, best-effort delivery</string>
     <string name="comp_legacy_summary">Not getting through? Send a legacy message instead</string>
-    <string name="comp_legacy_intro">A legacy message reaches every client, including those with no private-messaging support — which is most of them. But it is a real downgrade:</string>
+    <string name="comp_legacy_intro">A legacy message reaches every client, including those with no private-messaging support, which is most of them. But it is a real downgrade:</string>
     <string name="comp_legacy_placeholder">Message (the text is encrypted; who you sent it to is not)</string>
     <string name="comp_send_public_metadata">Send with public metadata</string>
     <string name="comp_legacy_separate">This starts a separate legacy thread with the same person, kept apart from your private one.</string>
-    <string name="comp_basic_encryption">Basic encryption — metadata is public</string>
+    <string name="comp_basic_encryption">Basic encryption, metadata is public</string>
     <string name="comp_legacy_reply_placeholder">Reply in this legacy thread…</string>
-    <string name="comp_strong_private">Strong encryption — content and metadata are private</string>
+    <string name="comp_strong_private">Strong encryption, content and metadata are private</string>
     <string name="comp_placeholder">Write a private message…</string>
     <string name="comp_send">Send</string>
 
@@ -96,7 +96,7 @@
     <string name="fail_not_sent">Not sent</string>
     <string name="fail_try_again">Try again</string>
     <string name="fail_legacy_summary">Send it as a legacy message instead?</string>
-    <string name="fail_legacy_intro">They cannot receive private messages at all, so this is the only way it will reach them — but it is a real downgrade:</string>
+    <string name="fail_legacy_intro">They cannot receive private messages at all, so this is the only way it will reach them, but it is a real downgrade:</string>
     <string name="fail_moves_to_legacy">This moves it to a separate legacy thread with the same person.</string>
 
     <!-- Bubble (web: conversations.message_bubble) -->

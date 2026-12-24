@@ -73,6 +73,7 @@ import today.cypherpunk.emanator.ui.components.rememberSnackbar
 import today.cypherpunk.emanator.ui.theme.LocalConsole
 import today.cypherpunk.emanator.ui.theme.Type
 import today.cypherpunk.emanator.util.Links
+import today.cypherpunk.emanator.util.LocalUse24Hour
 import today.cypherpunk.emanator.util.Times
 import java.time.Duration
 import java.time.Instant
@@ -247,7 +248,7 @@ fun PostScreen(nav: NavHostController, id: Long) {
                     StatusSlug(p.status)
                 }
                 Stamps(p, onOpenParent = { Links.openNostr(context, p.replyToNevent, p.replyToViewerUrl) })
-                RichContent(p.content, p.references)
+                RichContent(p.content, p.references, mediaAlts = p.mediaAlts, videoFrames = true)
                 Rule()
 
                 SigningPanel(p, onAskAgain = { vm.postAction("retry_sign") })
@@ -278,7 +279,7 @@ fun PostScreen(nav: NavHostController, id: Long) {
                     if (showHistory) {
                         p.versionHistory.asReversed().forEach { version ->
                             Column(Modifier.fillMaxWidth()) {
-                                Text(Times.dateTime(Times.parse(version.changedAt)), style = Type.mono, color = c.muted)
+                                Text(Times.dateTime(Times.parse(version.changedAt), LocalUse24Hour.current), style = Type.mono, color = c.muted)
                                 Text(version.content, style = Type.small, color = c.legend)
                             }
                         }
@@ -309,7 +310,7 @@ fun PostScreen(nav: NavHostController, id: Long) {
                     }
                     // Facebook and LinkedIn take no text from a URL: into their app
                     // when it is installed, otherwise copied + their site open.
-                    val copiedNotice = context.getString(R.string.post_share_copied)
+                    val copiedNotice = stringResource(R.string.post_share_copied)
                     if (sharing?.facebookShare == true && text.isNotEmpty()) {
                         SecondaryButton(stringResource(R.string.post_share_on_facebook), {
                             if (!Links.shareTextTo(context, Links.FACEBOOK_PACKAGE, text, Links.FACEBOOK_WEB)) {
@@ -363,9 +364,9 @@ private fun Stamps(p: PostItem, onOpenParent: () -> Unit) {
     val published = Times.parse(p.publishedAt)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (published != null) {
-            Text(stringResource(R.string.post_published_at, Times.dateTime(published)), style = Type.mono, color = c.legend)
+            Text(stringResource(R.string.post_published_at, Times.dateTime(published, LocalUse24Hour.current)), style = Type.mono, color = c.legend)
         } else if (scheduled != null) {
-            Text(stringResource(R.string.post_scheduled_for, Times.dateTime(scheduled)), style = Type.mono, color = c.legend)
+            Text(stringResource(R.string.post_scheduled_for, Times.dateTime(scheduled, LocalUse24Hour.current)), style = Type.mono, color = c.legend)
         }
         // A reply has no other trace on this screen; without it a failed reply
         // looks like a standalone note.
@@ -472,7 +473,7 @@ private fun RepostRow(
             StatusSlug(repost.status)
         }
         val stamp = Times.parse(repost.publishedAt ?: repost.scheduledAt)
-        if (stamp != null) Text(Times.dateTime(stamp), style = Type.mono, color = c.muted)
+        if (stamp != null) Text(Times.dateTime(stamp, LocalUse24Hour.current), style = Type.mono, color = c.muted)
         if (repost.status == "awaiting_signature") ElapsedReadout(repost.updatedAt)
         repost.error?.let { Text(it, style = Type.mono, color = c.redText) }
         if (repost.delivery.total > 0) {

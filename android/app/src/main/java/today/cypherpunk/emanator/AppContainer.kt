@@ -16,6 +16,7 @@ import today.cypherpunk.emanator.data.ReleaseInfo
 import today.cypherpunk.emanator.data.ResponseCache
 import today.cypherpunk.emanator.data.SecureStore
 import today.cypherpunk.emanator.data.Session
+import today.cypherpunk.emanator.media.VideoFrameFetcher
 import today.cypherpunk.emanator.util.AppLocale
 import java.io.File
 import java.time.Duration
@@ -58,7 +59,11 @@ class AppContainer(val context: Context) {
 
     // Images (avatars, media previews) never carry the device token.
     val imageLoader: ImageLoader = ImageLoader.Builder(context)
-        .components { add(OkHttpNetworkFetcherFactory(callFactory = { http.newBuilder().build() })) }
+        .components {
+            add(OkHttpNetworkFetcherFactory(callFactory = { http.newBuilder().build() }))
+            add(VideoFrameFetcher.Factory())
+            add(VideoFrameFetcher.Key())
+        }
         .build()
 
     /** Text/files shared into the app, waiting for the composer to pick them up. */
@@ -67,7 +72,14 @@ class AppContainer(val context: Context) {
     /** An emanator://<host> link to open (e.g. "billing" after paying). */
     val deepLink = MutableStateFlow<String?>(null)
 
-    fun setMe(me: Me?) { _me.value = me }
+    fun setMe(me: Me?) {
+        // Kept on the phone too, for a start without a connection.
+        me?.user?.settings?.let {
+            prefs.theme = it.theme
+            prefs.timeFormat = it.timeFormat
+        }
+        _me.value = me
+    }
 
     fun requireUpgrade(info: ReleaseInfo) { _upgrade.value = info }
 

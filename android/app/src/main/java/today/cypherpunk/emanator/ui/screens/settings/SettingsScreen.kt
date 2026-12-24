@@ -91,7 +91,6 @@ fun SettingsScreen(nav: NavHostController) {
     suspend fun save(changes: Map<String, Any?>): Boolean {
         val updated = withSnackbar(snackbar) { container.api.updateMe(changes) } ?: return false
         container.setMe(updated)
-        container.prefs.theme = updated.user.settings.theme
         return true
     }
 
@@ -128,6 +127,18 @@ fun SettingsScreen(nav: NavHostController) {
                         ),
                         user.settings.theme,
                         { theme -> scope.launch { save(mapOf("theme" to theme)) } },
+                    )
+                }
+
+                Section(stringResource(R.string.set_time_format), stringResource(R.string.set_time_format_help)) {
+                    ChoiceList(
+                        listOf(
+                            null to stringResource(R.string.set_time_format_automatic),
+                            "12" to stringResource(R.string.set_time_format_12, "2:30 PM"),
+                            "24" to stringResource(R.string.set_time_format_24, "14:30"),
+                        ),
+                        user.settings.timeFormat,
+                        { format -> scope.launch { save(mapOf("time_format" to format)) } },
                     )
                 }
 
@@ -279,7 +290,10 @@ private fun MediaSection(media: MediaSettings, onChange: (Map<String, Any?>) -> 
             { onChange(current() + ("photo_format" to it)) },
             enabled = enabled,
         )
-        Text(stringResource(R.string.media_lossless_note), style = Type.small, color = c.muted)
+        Text(
+            "${stringResource(R.string.media_lossless_note)} ${stringResource(R.string.media_heic_note)}",
+            style = Type.small, color = c.muted,
+        )
 
         Legend(stringResource(R.string.media_video_title))
         Row(verticalAlignment = Alignment.CenterVertically) {

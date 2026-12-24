@@ -71,15 +71,18 @@ class EmanatorApi(val client: ApiClient) {
     suspend fun posts(accountId: Long?, status: String?, page: Int): PostsPage =
         client.get("/api/v1/posts", mapOf("account_id" to accountId, "status" to status, "page" to page))
     suspend fun post(id: Long): PostResponse = client.get("/api/v1/posts/$id")
-    suspend fun createPost(accountId: Long, content: String): PostResponse =
-        client.post("/api/v1/posts", mapOf("account_id" to accountId, "post" to mapOf("content" to content)))
+    suspend fun createPost(accountId: Long, content: String, mediaAlts: Map<String, String>?): PostResponse =
+        client.post("/api/v1/posts", mapOf("account_id" to accountId, "post" to postBody(content, mediaAlts)))
+    /** Without "media_alts" the server keeps the descriptions it has. */
+    private fun postBody(content: String, mediaAlts: Map<String, String>?) =
+        buildMap { put("content", content); mediaAlts?.let { put("media_alts", it) } }
     suspend fun createReply(accountId: Long, content: String, replyTo: String, replyToPubkey: String?, rootEventId: String?): PostResponse =
         client.post("/api/v1/posts", mapOf("account_id" to accountId, "post" to mapOf(
             "content" to content, "is_reply" to true, "reply_to_event_id" to replyTo,
             "reply_to_pubkey" to replyToPubkey, "root_event_id" to rootEventId,
         )))
-    suspend fun updatePost(id: Long, content: String): PostResponse =
-        client.patch("/api/v1/posts/$id", mapOf("post" to mapOf("content" to content)))
+    suspend fun updatePost(id: Long, content: String, mediaAlts: Map<String, String>?): PostResponse =
+        client.patch("/api/v1/posts/$id", mapOf("post" to postBody(content, mediaAlts)))
     suspend fun deletePost(id: Long) = client.delete("/api/v1/posts/$id")
     suspend fun scheduleOptions(id: Long): ScheduleOptions = client.get("/api/v1/posts/$id/schedule_options")
     suspend fun schedulePost(id: Long, scheduledAtIso: String, repostAccountIds: List<Long>, maxDelayHours: Int): PostResponse =

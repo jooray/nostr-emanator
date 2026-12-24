@@ -16,6 +16,13 @@ data class Meta(
     @SerialName("billing_enabled") val billingEnabled: Boolean = false,
     val android: ReleaseInfo = ReleaseInfo(),
     val limits: Limits = Limits(),
+    val media: MediaInfo = MediaInfo(),
+)
+
+@Serializable
+data class MediaInfo(
+    /** The server takes location and camera data out of videos too; null on a server too old to say. */
+    @SerialName("cleans_video") val cleansVideo: Boolean? = null,
 )
 
 @Serializable
@@ -30,6 +37,7 @@ data class ReleaseInfo(
 @Serializable
 data class Limits(
     @SerialName("upload_max_bytes") val uploadMaxBytes: Long = 99L * 1024 * 1024,
+    @SerialName("image_max_bytes") val imageMaxBytes: Long? = null,
     @SerialName("personality_max_length") val personalityMaxLength: Int = 8000,
 )
 
@@ -73,6 +81,8 @@ data class MediaSettings(
 data class UserSettings(
     val locale: String? = null,
     val timezone: String = "UTC",
+    /** "12" or "24"; null = automatic (util.ClockFormat). */
+    @SerialName("time_format") val timeFormat: String? = null,
     val theme: String = "system",
     @SerialName("event_viewer") val eventViewer: String = "njump",
     /** Off = Emanator never offers other networks; on = their share action appears. */
@@ -273,6 +283,10 @@ data class PostItem(
     @SerialName("share_text") val shareText: String? = null,
     /** Accounts that may "Boost as…" this note; empty until it is published. */
     @SerialName("boost_account_ids") val boostAccountIds: List<Long> = emptyList(),
+    /** Descriptions of linked pictures and videos, by URL (detail only). */
+    @SerialName("media_alts") val mediaAlts: Map<String, String> = emptyMap(),
+    /** Where files uploaded through Emanator are stored, by URL (detail only). */
+    @SerialName("media_uploads") val mediaUploads: Map<String, StoredMedia> = emptyMap(),
     val post: ParentPostRef? = null,
 ) {
     val isRepost get() = type == "repost"
@@ -533,6 +547,19 @@ data class Upload(
     val url: String? = null,
     val error: String? = null,
     val filename: String? = null,
+    val servers: List<String> = emptyList(),
+    @SerialName("skipped_servers") val skippedServers: List<String> = emptyList(),
+    @SerialName("metadata_removed") val metadataRemoved: Boolean? = null,
+) {
+    val stored get() = StoredMedia(servers, skippedServers, metadataRemoved)
+}
+
+/** Which media servers have a file, which refused it, and whether it was cleaned. */
+@Serializable
+data class StoredMedia(
+    val servers: List<String> = emptyList(),
+    @SerialName("skipped_servers") val skippedServers: List<String> = emptyList(),
+    @SerialName("metadata_removed") val metadataRemoved: Boolean? = null,
 )
 
 @Serializable

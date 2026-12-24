@@ -146,6 +146,11 @@ class ApiSerializer
       data[:reposts] = post.reposts.includes(:account).sort_by { |r| r.scheduled_at || r.created_at }.map { |r| repost(r) }
       data[:version_history] = post.version_history || []
       data[:references] = references(post.content)
+      # Both by the URL as it stands in the text.
+      data[:media_alts] = post.media_alts || {}
+      data[:media_uploads] = post.media_uploads.transform_values do |upload|
+        upload.as_status_json.slice(:servers, :skipped_servers, :metadata_removed)
+      end
       # Copy/share text for outside Nostr: mentions as names, notes as links.
       data[:share_text] = shareable_text(post.content)
     end

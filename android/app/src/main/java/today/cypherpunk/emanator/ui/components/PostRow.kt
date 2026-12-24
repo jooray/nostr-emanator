@@ -19,15 +19,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import today.cypherpunk.emanator.R
 import today.cypherpunk.emanator.data.PostItem
 import today.cypherpunk.emanator.ui.theme.LocalConsole
 import today.cypherpunk.emanator.ui.theme.Type
+import today.cypherpunk.emanator.util.LocalUse24Hour
 import today.cypherpunk.emanator.util.Times
 
 /** What a row is listed as; decides its stamp and the action it offers. */
@@ -71,8 +77,10 @@ fun PostRow(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.width(76.dp)) {
-                Text(Times.hour(stamp), style = Type.hour, color = c.text)
+            val use24 = LocalUse24Hour.current
+            // In sp, so the hour still fits when the phone's text is enlarged.
+            Column(Modifier.width(with(LocalDensity.current) { (if (use24) 76.sp else 96.sp).toDp() })) {
+                Text(hourText(Times.hour(stamp, use24)), style = Type.hour, color = c.text, maxLines = 1, softWrap = false)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     when {
@@ -142,6 +150,12 @@ fun PostRow(
         }
     }
     Rule()
+}
+
+/** AM/PM set smaller than the digits, so the hours stay the thing to scan. */
+private fun hourText(hour: String) = buildAnnotatedString {
+    append(hour.substringBefore(' '))
+    if (' ' in hour) withStyle(SpanStyle(fontSize = 11.sp)) { append(" ${hour.substringAfter(' ')}") }
 }
 
 /** mm:ss since a moment, ticking — how long something has waited on a human. */

@@ -20,4 +20,13 @@ object TextInsert {
         val insertion = lead + url + trail
         return Result(before + insertion + after, start + insertion.length)
     }
+
+    /** Where [position] in [old] is after an edit made it [new], told by what stayed the same at both ends. */
+    fun follow(old: String, new: String, position: Int): Int {
+        val same = old.commonPrefixWith(new).length
+        if (position <= same) return position
+        val shortest = minOf(old.length, new.length)
+        val tail = old.commonSuffixWith(new).length.coerceAtMost(shortest - same)
+        return if (position >= old.length - tail) position + new.length - old.length else new.length - tail
+    }
 }

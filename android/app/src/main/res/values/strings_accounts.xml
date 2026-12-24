@@ -19,7 +19,7 @@
         <item quantity="one">%d account cannot message yet</item>
         <item quantity="other">%d accounts cannot message yet</item>
     </plurals>
-    <string name="acc_repair_hint">Paired before private messaging existed — re-pair to grant it. Posting is unaffected.</string>
+    <string name="acc_repair_hint">Paired before private messaging existed. Re-pair to grant it. Posting is unaffected.</string>
     <string name="acc_repair_action">Re-pair</string>
     <string name="acc_see_plans">See plans</string>
 
@@ -52,6 +52,7 @@
     <string name="acc_no_write_relays">No write relays found. Tap \"Refresh relays\" to fetch them from the network.</string>
     <string name="acc_signer_relay">Signer relay</string>
     <string name="acc_blossom_server">Media server</string>
+    <string name="acc_blossom_automatic">Automatic: its published list, or %1$s</string>
     <string name="acc_danger_zone">Danger zone</string>
     <string name="acc_remove_help">This will remove the account pairing and all associated posts.</string>
     <string name="acc_remove_confirm">Are you sure? This will remove the account and all its posts.</string>
@@ -70,7 +71,7 @@
     <string name="acc_markdown">Markdown supported</string>
     <string name="acc_char_count">%1$d / %2$d</string>
     <string name="acc_blossom_label">Blossom media server</string>
-    <string name="acc_blossom_help">Where attached images and files are uploaded for this account. Leave blank to use the default (%1$s).</string>
+    <string name="acc_blossom_help">Where images and videos attached for this account are uploaded. Leave blank to use the account\'s own published list (kind 10063), or %1$s if it has none.</string>
     <string name="acc_save">Save account</string>
 
     <string name="acc_profile_title">Nostr profile</string>
@@ -104,10 +105,10 @@
     <string name="acc_no_account_body">Create one in your signer app, then pair it here. In Amber, choose \"Generate a new key\" and back it up when it asks. Once it is paired you can set its name, bio and pictures from Nostr profile in the account\'s settings.</string>
     <string name="acc_repair_title_messaging">Enable messaging</string>
     <string name="acc_repair_title_reconnect">Re-connect signer</string>
-    <string name="acc_repair_intro_messaging">Private messages need permissions your signer has not granted yet — encrypting, sealing and decrypting messages. Re-pair to request them. Your posts and settings will be preserved.</string>
+    <string name="acc_repair_intro_messaging">Private messages need permissions your signer has not granted yet: encrypting, sealing and decrypting messages. Re-pair to request them. Your posts and settings will be preserved.</string>
     <string name="acc_repair_intro_reconnect">Re-pair the signer, for example on a new relay. Your posts and settings will be preserved.</string>
     <string name="acc_repair_step_decrypt">On the first \"decrypt\" prompt, choose Always and scope All. Otherwise every single message needs a tap on your phone.</string>
-    <string name="acc_repair_step_relay_auth">When Amber asks about relay authentication, choose scope All relays. If you use Amber\'s Client auth whitelist, add your DM inbox relays to it — while that list is non-empty Amber rejects every other relay without asking.</string>
+    <string name="acc_repair_step_relay_auth">When Amber asks about relay authentication, choose scope All relays. If you use Amber\'s Client auth whitelist, add your DM inbox relays to it. While that list is not empty, Amber rejects every other relay without asking.</string>
     <string name="acc_paired">Account paired! Fetching profile and relay list in the background.</string>
     <string name="acc_re_paired">Signer re-paired!</string>
 </resources>

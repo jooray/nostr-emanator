@@ -37,6 +37,21 @@ class ShrinkRulesTest {
         assertEquals(Mode.Untouched, ShrinkRules.mode("image/jpeg", defaults.copy(compress = false)))
     }
 
+    // The server refuses these, so "as is" would only mean "not at all".
+    @Test fun formatsTheServerRefusesAreConvertedEvenWithCompressOff() {
+        val off = defaults.copy(compress = false, photoFormat = "webp", quality = 60, maxEdge = 1280)
+        listOf("image/heic", "image/heif", "image/avif", "image/bmp").forEach {
+            assertEquals(it, Mode.Convert, ShrinkRules.mode(it, off))
+        }
+        assertEquals(Mode.Untouched, ShrinkRules.mode("image/heic", off, sdk = 27))
+        assertEquals(Mode.Convert, ShrinkRules.mode("image/bmp", off, sdk = 27))
+        assertEquals("image/jpeg", ShrinkRules.outputMime(Mode.Convert, off))
+        assertEquals(0, ShrinkRules.maxEdge(Mode.Convert, off))
+        assertEquals(95, ShrinkRules.quality(Mode.Convert, off))
+        assertEquals(1280, ShrinkRules.maxEdge(Mode.Lossy, off))
+        assertEquals(60, ShrinkRules.quality(Mode.Lossy, off))
+    }
+
     @Test fun heicNeedsImageDecoder() {
         assertEquals(Mode.Lossy, ShrinkRules.mode("image/heic", defaults, sdk = 28))
         assertEquals(Mode.Untouched, ShrinkRules.mode("image/heic", defaults, sdk = 27))

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The time picker's own Spanish text is "a. m."/"p. m."; the app writes AM/PM
+     in every language, like the web. Overrides androidx.compose.material3. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ExtraTranslation">
+    <string name="m3c_time_picker_am">AM</string>
+    <string name="m3c_time_picker_pm">PM</string>
+</resources>

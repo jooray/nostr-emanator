@@ -25,6 +25,7 @@
 
     <string name="upload_encoding">Recodificando… %1$d %%</string>
     <string name="upload_shrunk">%1$s → %2$s</string>
+    <string name="upload_converted">Convertido a JPEG, porque la mayoría de los clientes de Nostr no muestran el formato original.</string>
     <string name="upload_kept_original">Se mantiene el original (%1$s). La copia recodificada salió más grande: %2$s.</string>
     <string name="video_choice_title">¿Subir este vídeo tal cual?</string>
     <string name="video_choice_help">Es lo bastante pequeño para subirlo sin convertir. Recodificarlo genera un MP4 que reproduce cualquier cliente de Nostr y elimina la ubicación y los datos de la cámara.</string>
@@ -33,7 +34,8 @@
     <string name="video_choice_reencode">Vídeo recodificado</string>
     <string name="video_choice_reencode_help">Subir siempre el MP4 convertido</string>
     <string name="video_choice_original">Vídeo original</string>
-    <string name="video_choice_original_help">Subir el archivo sin cambios, con sus metadatos</string>
+    <string name="video_choice_original_help">Subir imagen y sonido sin cambios, pero sin la ubicación ni los datos de la cámara</string>
+    <string name="video_choice_original_uncleaned_help">Subir el archivo sin cambios, incluidos la ubicación y los datos de la cámara si los tiene</string>
     <string name="video_choice_cancel">No subir</string>
     <string name="upload_preparing">Preparando…</string>
     <string name="upload_sending">Enviando a Emanator… %1$d %%</string>
@@ -42,6 +44,17 @@
     <string name="upload_too_large">Demasiado grande (%1$s). El límite es %2$s.</string>
     <string name="upload_failed">Falló la subida</string>
     <string name="upload_timed_out">Se agotó el tiempo de la subida</string>
+    <string name="compose_media_public">Los archivos adjuntos van a servidores multimedia públicos al momento, antes de publicar la nota. Cualquiera con el enlace puede abrirlos, y quitarlos de la publicación no los borra del servidor.</string>
+    <string name="compose_media_cleaned">Antes de subirlos eliminamos la ubicación y los datos de la cámara de fotos y vídeos.</string>
+    <string name="compose_media_cleaned_photos">Antes de subirlos eliminamos la ubicación y los datos de la cámara de las fotos, y de los vídeos solo si se recodifican.</string>
+    <string name="media_alt_label">Descripción</string>
+    <string name="media_alt_placeholder">Para quien no pueda verlo</string>
+    <string name="media_remove">Quitar</string>
+    <string name="media_stored_on">Guardado en %1$s</string>
+    <string name="media_not_on">No guardado en %1$s</string>
+    <string name="media_metadata_kept">No se pudieron eliminar la ubicación ni los datos de la cámara de este archivo.</string>
+    <string name="media_picture">Imagen</string>
+    <string name="media_video">Vídeo</string>
 
     <string name="ai_heading">Generación con IA</string>
     <string name="ai_help">Describe lo que quieres publicar y deja que la IA genere el contenido por ti.</string>

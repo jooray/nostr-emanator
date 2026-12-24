@@ -10,6 +10,11 @@
     <string name="set_theme_system">Sistema</string>
     <string name="set_theme_light">Claro</string>
     <string name="set_theme_dark">Oscuro</string>
+    <string name="set_time_format">Formato de hora</string>
+    <string name="set_time_format_help">Se aplica a todas las horas que ves o eliges, también en la web. En la app, Automático sigue el ajuste de este teléfono.</string>
+    <string name="set_time_format_automatic">Automático</string>
+    <string name="set_time_format_12">12 horas (%1$s)</string>
+    <string name="set_time_format_24">24 horas (%1$s)</string>
     <string name="set_timezone">Zona horaria</string>
     <string name="set_timezone_help">Sigue a este teléfono, para que las horas programadas coincidan en todas partes.</string>
     <string name="set_event_viewer">Visor de eventos</string>
@@ -44,6 +49,7 @@
     <string name="media_format_jpeg">JPEG (funciona en todas partes)</string>
     <string name="media_format_webp">WebP (más ligero)</string>
     <string name="media_lossless_note">Las capturas de pantalla y las imágenes con transparencia se quedan en PNG sin pérdida. Los GIF animados se suben tal cual.</string>
+    <string name="media_heic_note">Las imágenes HEIC, AVIF y BMP se convierten siempre, aunque no se reduzcan las fotos, porque la mayoría de los clientes de Nostr no las muestran.</string>
     <string name="media_video_title">Vídeos</string>
     <string name="media_video_compress">Recodificar los vídeos antes de subirlos</string>
     <string name="media_video_resolution">Resolución</string>

@@ -92,6 +92,7 @@ import today.cypherpunk.emanator.ui.theme.LocalConsole
 import today.cypherpunk.emanator.ui.theme.Palette
 import today.cypherpunk.emanator.ui.theme.Type
 import today.cypherpunk.emanator.util.Links
+import today.cypherpunk.emanator.util.LocalUse24Hour
 import today.cypherpunk.emanator.util.Times
 
 data class ThreadUi(
@@ -479,7 +480,8 @@ private fun Bubble(
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val sent = Times.parse(message.sentAt)
-                Text(if (sent != null && Times.isToday(sent)) Times.hour(sent) else Times.dateTime(sent), style = Type.mono, color = c.muted)
+                val use24 = LocalUse24Hour.current
+                Text(if (sent != null && Times.isToday(sent)) Times.hour(sent, use24) else Times.dateTime(sent, use24), style = Type.mono, color = c.muted)
                 when {
                     message.legacyDowngrade -> Slug(stringResource(R.string.bub_downgrade_badge), SlugTone.Short)
                     message.legacy -> Slug(stringResource(R.string.bub_legacy_badge))

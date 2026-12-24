@@ -1,6 +1,5 @@
 package today.cypherpunk.emanator.ui.screens.compose
 
-import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -73,6 +73,7 @@ import today.cypherpunk.emanator.ui.components.WaitBlock
 import today.cypherpunk.emanator.ui.theme.LocalConsole
 import today.cypherpunk.emanator.ui.theme.Palette
 import today.cypherpunk.emanator.ui.theme.Type
+import today.cypherpunk.emanator.util.LocalUse24Hour
 import today.cypherpunk.emanator.util.Times
 import java.time.Instant
 import java.time.LocalDate
@@ -80,9 +81,6 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Locale
 
 data class ScheduleUi(
     val loading: Boolean = true,
@@ -183,6 +181,7 @@ fun ScheduleScreen(nav: NavHostController, id: Long, preselectedReposts: List<Lo
     val ui by vm.ui.collectAsState()
     val context = LocalContext.current
     val c = LocalConsole.current
+    val use24 = LocalUse24Hour.current
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
 
@@ -226,21 +225,21 @@ fun ScheduleScreen(nav: NavHostController, id: Long, preselectedReposts: List<Lo
                     SlugButton(stringResource(R.string.action_edit), { nav.navigate(Routes.compose(post = id)) })
                 }
                 Identity(post.account)
-                RichContent(post.content, post.references, maxLines = 8)
+                RichContent(post.content, post.references, maxLines = 8, mediaAlts = post.mediaAlts, videoFrames = true)
                 Rule()
 
                 Legend(stringResource(R.string.schedule_time))
                 val at = ui.at
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TimeField(at?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())) ?: "",
+                    TimeField(Times.date(at),
                         stringResource(R.string.schedule_date), Modifier.weight(1.4f)) { pickDate = true }
-                    TimeField(Times.hour(at), stringResource(R.string.schedule_clock), Modifier.weight(1f)) { pickTime = true }
+                    TimeField(Times.hour(at, use24), stringResource(R.string.schedule_clock), Modifier.weight(1f)) { pickTime = true }
                 }
                 Text(stringResource(R.string.schedule_zone, ZoneId.systemDefault().id), style = Type.small, color = c.muted)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     SecondaryButton(stringResource(R.string.schedule_soon), vm::soon)
                     Times.parse(options.suggestedAt)?.let { suggested ->
-                        SlugButton(stringResource(R.string.schedule_suggested, Times.dateTime(suggested)), vm::suggested)
+                        SlugButton(stringResource(R.string.schedule_suggested, Times.dateTime(suggested, use24)), vm::suggested)
                     }
                 }
                 Text(pluralStringResource(R.plurals.schedule_soon_hint, options.soonMinutes, options.soonMinutes), style = Type.small, color = c.muted)
@@ -275,14 +274,19 @@ fun ScheduleScreen(nav: NavHostController, id: Long, preselectedReposts: List<Lo
     }
     if (pickTime) {
         val at = ui.at ?: ZonedDateTime.now()
-        val state = rememberTimePickerState(at.hour, at.minute, DateFormat.is24HourFormat(context))
+        val state = rememberTimePickerState(at.hour, at.minute, use24)
         AlertDialog(
             onDismissRequest = { pickTime = false },
             confirmButton = {
                 TextButton(onClick = { vm.setTime(state.hour, state.minute); pickTime = false }) { Text(stringResource(R.string.action_done)) }
             },
             dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.action_cancel)) } },
-            text = { TimePicker(state) },
+            text = {
+                TimePicker(state, colors = TimePickerDefaults.colors(
+                    timeSelectorSelectedContainerColor = Palette.amber, timeSelectorSelectedContentColor = Palette.contactBlack,
+                    periodSelectorSelectedContainerColor = Palette.amber, periodSelectorSelectedContentColor = Palette.contactBlack,
+                ))
+            },
         )
     }
 }

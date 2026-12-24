@@ -47,6 +47,32 @@ class PostsApiTest < ActionDispatch::IntegrationTest
     assert_empty json.dig("post", "reposts")
   end
 
+  def test_descriptions_and_servers_of_attached_media
+    url = "https://a.example/#{"ab" * 32}.jpg"
+    BlossomUpload.create!(user: @user, account: @account, status: "completed", content_type: "image/jpeg", byte_size: 10,
+                          sha256: "ab" * 32, url: url, metadata_removed: true,
+                          locations: [ { "server" => "https://a.example", "url" => url } ],
+                          skipped_servers: [ { "server" => "https://b.example", "reason" => "down" } ])
+
+    api_post "/api/v1/posts", params: { account_id: @account.id, post: { content: "Look #{url}", media_alts: { url => "A cat" } } }
+    assert_response :created
+    assert_equal({ url => "A cat" }, json.dig("post", "media_alts"))
+    assert_equal({ url => { "servers" => [ "a.example" ], "skipped_servers" => [ "b.example" ], "metadata_removed" => true } },
+                 json.dig("post", "media_uploads"))
+    id = json.dig("post", "id")
+
+    # An app from before descriptions sends only the text and must not lose them.
+    api_patch "/api/v1/posts/#{id}", params: { post: { content: "Look at #{url}" } }
+    assert_equal({ url => "A cat" }, json.dig("post", "media_alts"))
+
+    api_patch "/api/v1/posts/#{id}", params: { post: { content: "Look at #{url}", media_alts: { url => "" } } }
+    assert_response :success
+    assert_equal({}, json.dig("post", "media_alts"))
+
+    api_get "/api/v1/posts"
+    refute json["items"].first.key?("media_uploads"), "lists stay light"
+  end
+
   def test_schedule_in_the_past_is_refused_with_the_web_message
     draft = create_draft
     api_post "/api/v1/posts/#{draft['id']}/schedule", params: { scheduled_at: 1.hour.ago.utc.iso8601 }
