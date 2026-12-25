@@ -186,7 +186,7 @@ default: &default
   ai:
     provider: venice
     endpoint: https://api.venice.ai/api/v1
-    content_model: claude-sonnet-5-5
+    content_model: claude-sonnet-5-6
 
   blossom:
     # Where media goes when an account has neither its own setting nor a
