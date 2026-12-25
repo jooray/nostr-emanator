@@ -162,16 +162,18 @@ class AccountsController < ApplicationController
     # ?reason=messaging swaps the copy for the NIP-17 permission grant, which
     # needs two extra steps the normal re-pair does not (see the view).
     @messaging_repair = params[:reason] == "messaging"
-    pending_pairing_session&.consume!
+    # Every page load is its own pairing session, named in that page's poll URL
+    # and not in the cookie. With one cookie slot, a second tab (or Turbo
+    # prefetching the link) closed the session behind a QR that was still on
+    # screen: the signer said yes and its answer was thrown away. Sessions
+    # nobody answers expire by themselves after five minutes.
     @connect_data = Accounts::Pairing.start
-    session[:account_pairing_session_id] = @connect_data[:session_id]
+    @pairing_token = Accounts::Pairing.token_for(current_user, @account, @connect_data[:session_id])
     @qr_code = RQRCode::QRCode.new(@connect_data[:uri])
   end
 
   def re_pair_poll
-    session_id = session[:account_pairing_session_id]
-    return render json: { paired: false, error: t("accounts.no_pending_session") } if session_id.blank?
-
+    session_id = Accounts::Pairing.session_id_from(params[:token], current_user, @account)
     result = Accounts::Pairing.new(current_user, session_id).complete_re_pair(@account)
     # Every outcome answers in JSON: an HTML error page here used to reach the
     # poller, which then tried to JSON.parse it — so the real reason never
@@ -179,14 +181,12 @@ class AccountsController < ApplicationController
     # this id means it expired — say so explicitly so the poller stops (H9).
     case result.status
     when :paired
-      session.delete(:account_pairing_session_id)
       render json: { paired: true, redirect_url: account_path(@account) }
     when :expired
       render json: { paired: false, expired: true }
     when :pending
       render json: { paired: false, auth_url: result.auth_url }
     else
-      session.delete(:account_pairing_session_id) if Accounts::Pairing.active_session(session_id).nil?
       render json: { paired: false, error: result.error }
     end
   end

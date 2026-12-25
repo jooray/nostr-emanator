@@ -7,7 +7,7 @@
   <% if delivery == :unavailable %>
     <p class="text-sm text-gray-500 dark:text-gray-400">
       <%= t(".unavailable") %>
-      <%= link_to t(".enable_messaging"), re_pair_account_path(conversation.account, reason: "messaging"),
+      <%= link_to t(".enable_messaging"), re_pair_account_path(conversation.account, reason: "messaging"), data: { turbo_prefetch: false },
             class: "font-medium text-amber-600 underline dark:text-amber-400" %>
     </p>
 

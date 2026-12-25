@@ -50,7 +50,7 @@
           <li><%= t(".cause_relay_html", relay: post.account.signer_relay.presence || t(".cause_relay_fallback")) %></li>
           <li>
             <strong><%= t(".cause_pairing") %></strong>
-            <%= t(".cause_pairing_repair_html", link: link_to(t(".repair_link", name: post.account.display_name_or_npub), re_pair_account_path(post.account),
+            <%= t(".cause_pairing_repair_html", link: link_to(t(".repair_link", name: post.account.display_name_or_npub), re_pair_account_path(post.account), data: { turbo_prefetch: false },
                   class: "underline underline-offset-2")) %>
           </li>
         </ul>

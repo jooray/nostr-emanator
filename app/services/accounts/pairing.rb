@@ -37,6 +37,25 @@ module Accounts
       NostrAuthSession.active.find_by(session_id: session_id)
     end
 
+    # Names a re-pair session in the page's poll URL. Signed and bound to the user
+    # and the account, so it is worthless to anyone else and on any other page.
+    # It carries the row id, never the session_id, which is a secret: a signed token
+    # is still readable and URLs end up in access logs.
+    def self.token_for(user, account, session_id)
+      row_id = NostrAuthSession.where(session_id: session_id).pick(:id)
+      token_verifier.generate([ user.id, account.id, row_id ], expires_in: Nostr::AuthService::SESSION_EXPIRY + 5.minutes)
+    end
+
+    def self.session_id_from(token, user, account)
+      user_id, account_id, row_id = token_verifier.verified(token.to_s)
+      return unless row_id && user_id == user.id && account_id == account.id
+
+      NostrAuthSession.active.where(id: row_id).pick(:session_id)
+    end
+
+    def self.token_verifier = Rails.application.message_verifier("accounts/re-pair")
+    private_class_method :token_verifier
+
     def initialize(user, session_id)
       @user = user
       @auth_session = self.class.active_session(session_id)

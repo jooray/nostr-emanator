@@ -26,7 +26,7 @@
 
     <div class="border rule p-8 space-y-6"
          data-controller="account-pairing"
-         data-account-pairing-poll-url-value="<%= re_pair_poll_account_path(@account) %>"
+         data-account-pairing-poll-url-value="<%= re_pair_poll_account_path(@account, token: @pairing_token) %>"
          data-account-pairing-re-pair-value="true">
 
       <!-- Instructions -->

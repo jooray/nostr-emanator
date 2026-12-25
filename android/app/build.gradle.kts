@@ -104,6 +104,12 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.zxing.core)
+
+    // not used directly: media3 asks for guava 33.3.1, which has CVE-2026-102554
+    constraints {
+        implementation(libs.guava) { because("CVE-2026-102554, fixed in 33.7.2") }
+    }
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
