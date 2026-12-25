@@ -15,9 +15,11 @@ module Api
         if params[:account_id].blank? && !Billing.can_add_account?(current_user)
           return render_error(I18n.t("billing.account_limit", limit: Billing::FREE_ACCOUNT_LIMIT), status: :payment_required, code: "account_limit")
         end
-        current_user.accounts.find(params[:account_id]) if params[:account_id].present?
+        account = current_user.accounts.find(params[:account_id]) if params[:account_id].present?
 
-        data = Accounts::Pairing.start
+        data = Accounts::Pairing.start(current_user, account)
+        return rate_limited unless data
+
         render json: {
           session_id: data[:session_id],
           uri: data[:uri],
@@ -26,7 +28,8 @@ module Api
         }, status: :created
       end
 
-      # Polled with the session id (the route's :id).
+      # Polled with the session id (the route's :id) and the same account_id as
+      # create; any other session answers "expired".
       def show
         pairing = Accounts::Pairing.new(current_user, params[:id])
         result =

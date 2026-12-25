@@ -96,6 +96,42 @@ class RePairTest < ActionDispatch::IntegrationTest
     refute JSON.parse(response.body)["expired"]
   end
 
+  def test_one_user_cannot_hold_more_than_a_few_open_pairings
+    Accounts::Pairing::MAX_OPEN_PER_USER.times { open_page(@a) }
+    assert_no_difference -> { NostrAuthSession.count } do
+      [ re_pair_account_path(@a), new_account_path ].each do |page|
+        get page
+        assert_redirected_to accounts_path
+        assert_equal I18n.t("accounts.pairing_rate_limited"), flash[:alert]
+      end
+    end
+
+    # Someone else still gets in, and an answered or expired page frees its place.
+    assert Accounts::Pairing.start(create_nostr_user)
+    answer(NostrAuthSession.active.pairings_of(@user).last, @a)
+    open_page(@a)
+    travel(1.hour) { open_page(@a) }
+  end
+
+  # What account_pairing_controller.js takes for "signed out".
+  def test_a_signed_out_page_gets_a_redirect_or_422_never_a_json_answer
+    ActionController::Base.allow_forgery_protection = true
+    open_page(@a)
+    csrf = { "X-CSRF-Token" => css_select("meta[name='csrf-token']").first["content"] }
+    post @poll_url, headers: csrf
+    assert_response :success
+
+    @user.reload.increment!(:session_version) # signed out in another browser
+    post @poll_url, headers: csrf
+    assert_redirected_to nostr_login_path
+
+    delete logout_path, headers: csrf # signed out in this one
+    post @poll_url, headers: csrf
+    assert_response :unprocessable_content
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
   private
 
   def paired_account

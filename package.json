@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets",
+    "test:js": "node --test test/javascript/*.test.mjs",
     "build:css": "cp node_modules/easymde/dist/easymde.min.css app/assets/builds/easymde.css && cp node_modules/flatpickr/dist/flatpickr.min.css app/assets/builds/flatpickr.css && npx @tailwindcss/cli -i ./app/assets/stylesheets/application.tailwind.css -o ./app/assets/builds/application.css",
     "build:css:watch": "cp node_modules/easymde/dist/easymde.min.css app/assets/builds/easymde.css && cp node_modules/flatpickr/dist/flatpickr.min.css app/assets/builds/flatpickr.css && npx @tailwindcss/cli -i ./app/assets/stylesheets/application.tailwind.css -o ./app/assets/builds/application.css --watch"
   },

@@ -260,6 +260,7 @@ es:
   js:
     account_pairing:
       server_error: Falló la vinculación (error del servidor %{status}). Recarga e inténtalo de nuevo.
+      signed_out: Tu sesión está cerrada; inicia sesión de nuevo y vuelve a abrir esta página.
       qr_expired: "El código QR expiró:"
       generate_new: haz clic para generar uno nuevo
       additional_auth: "Tu firmante requiere autorización adicional. "

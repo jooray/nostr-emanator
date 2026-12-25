@@ -126,11 +126,14 @@ module Api
         plain
       end
 
+      # Only a session started by nostrconnect or bunker above can log in.
       def poll_allowed?(auth_session)
+        return false unless auth_session.app_login?
+
         digest = auth_session.poll_token_digest
         given = params[:poll_token].to_s
         if given.present?
-          digest.present? && ActiveSupport::SecurityUtils.secure_compare(digest, ApiToken.digest_for(given))
+          ActiveSupport::SecurityUtils.secure_compare(digest, ApiToken.digest_for(given))
         else
           # A build that predates poll tokens (see LEGACY_POLL_BELOW).
           client_version_code.to_i.between?(1, LEGACY_POLL_BELOW - 1)

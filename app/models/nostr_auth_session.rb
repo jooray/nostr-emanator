@@ -24,6 +24,18 @@ class NostrAuthSession < ApplicationRecord
   validates :secret, presence: true, if: :nostrconnect?
   validates :signer_pubkey, presence: true, if: :bunker?
 
+  # poll_token_digest says what a session was started for and who may complete
+  # it: the digest of the app's poll token for an app login, a pairing key for a
+  # pairing, nothing for a web login (its id never leaves the browser's cookie).
+  PAIRING_PREFIX = "pairing:"
+
+  # account nil = adding a new one.
+  def self.pairing_key(user, account = nil) = "#{PAIRING_PREFIX}#{user.id}:#{account&.id || "new"}"
+
+  scope :pairings_of, ->(user) { where("poll_token_digest LIKE ?", "#{PAIRING_PREFIX}#{user.id}:%") }
+
+  def app_login? = poll_token_digest.present? && !poll_token_digest.start_with?(PAIRING_PREFIX)
+
   def nostrconnect? = flow != "bunker"
   def bunker? = flow == "bunker"
 

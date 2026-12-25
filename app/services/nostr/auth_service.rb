@@ -101,7 +101,7 @@ module Nostr
       CGI.escape(perms).gsub("%2C", ",").gsub("%3A", ":")
     end
 
-    def generate_connect_uri
+    def generate_connect_uri(poll_token_digest: nil)
       keygen = ::Nostr::Keygen.new
       keypair = keygen.generate_key_pair
       secret = SecureRandom.hex(32)
@@ -116,6 +116,7 @@ module Nostr
         temp_privkey: privkey_hex,
         secret: secret,
         relay_url: @auth_relays.to_json,
+        poll_token_digest: poll_token_digest,
         expires_at: SESSION_EXPIRY.from_now
       )
 

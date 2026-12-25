@@ -11,9 +11,18 @@ module Accounts
       def paired? = status == :paired
     end
 
-    def self.start
+    # Unanswered pairings one user may have open at once. They share
+    # Sessions::Admission's cap with everyone's logins, so one user must not be
+    # able to take all of it.
+    MAX_OPEN_PER_USER = 10
+
+    # account nil = adding a new one. Only this user can complete the session, and
+    # only for that account. Returns nil when the user has too many open already.
+    def self.start(user, account = nil)
+      return if NostrAuthSession.active.pairings_of(user).where(authenticated_pubkey: nil).count >= MAX_OPEN_PER_USER
+
       Nip46SupervisorJob.ensure_running
-      Nostr::AuthService.new.generate_connect_uri
+      Nostr::AuthService.new.generate_connect_uri(poll_token_digest: NostrAuthSession.pairing_key(user, account))
     end
 
     # The nostrconnect:// URI of a session already started, so a reload (or a
@@ -64,7 +73,7 @@ module Accounts
     # Adding a new account. Completes (and consumes the session) once the signer
     # has answered; until then reports :pending.
     def complete_new
-      return Result.new(status: :expired) if @auth_session.nil?
+      return Result.new(status: :expired) unless started_for?(nil)
       return pending unless @auth_session.authenticated?
 
       pubkey = @auth_session.authenticated_user_pubkey
@@ -87,7 +96,7 @@ module Accounts
 
     # Re-pairing an existing account. The signer must speak for that same key.
     def complete_re_pair(account)
-      return Result.new(status: :expired) if @auth_session.nil?
+      return Result.new(status: :expired) unless started_for?(account)
       return pending unless @auth_session.authenticated?
 
       if @auth_session.authenticated_user_pubkey != account.pubkey_hex
@@ -107,6 +116,10 @@ module Accounts
     end
 
     private
+
+    def started_for?(account)
+      @auth_session&.poll_token_digest == NostrAuthSession.pairing_key(@user, account)
+    end
 
     def pending
       Result.new(status: :pending, auth_url: @auth_session.auth_url)

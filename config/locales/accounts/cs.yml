@@ -264,6 +264,7 @@ cs:
   js:
     account_pairing:
       server_error: "Párování selhalo (chyba serveru %{status}). Načti stránku znovu."
+      signed_out: Přihlášení skončilo, přihlas se znovu a otevři tuto stránku ještě jednou.
       qr_expired: "QR kód vypršel."
       generate_new: klikni pro vygenerování nového
       additional_auth: "Tvůj podepisovač vyžaduje další ověření. "

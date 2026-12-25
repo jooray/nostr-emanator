@@ -114,6 +114,34 @@ class AccountApiTest < ActionDispatch::IntegrationTest
     assert_match "different Nostr identity", json["error"]
   end
 
+  def test_a_pairing_completes_only_for_its_user_and_purpose
+    override(Nip46SupervisorJob, :ensure_running, nil) do
+      other = User.create!(pubkey_hex: SecureRandom.hex(32), npub: "npub1other", display_name: "Other")
+      adding = Accounts::Pairing.start(@user)
+      re_pairing = Accounts::Pairing.start(@user, @account)
+      foreign = [ Accounts::Pairing.start(other), Accounts::Pairing.start(other, @account), Nostr::AuthService.new.generate_connect_uri ]
+      NostrAuthSession.update_all(authenticated_pubkey: SecureRandom.hex(32), authenticated_user_pubkey: @account.pubkey_hex)
+
+      refused = foreign.product([ {}, { account_id: @account.id } ]) + [ [ adding, { account_id: @account.id } ], [ re_pairing, {} ] ]
+      refused.each do |data, params|
+        api_get "/api/v1/pairings/#{data[:session_id]}", params: params
+        assert_equal "expired", json["status"]
+      end
+
+      api_get "/api/v1/pairings/#{re_pairing[:session_id]}", params: { account_id: @account.id }
+      assert_equal "paired", json["status"]
+    end
+  end
+
+  def test_too_many_open_pairings_are_refused
+    override(Nip46SupervisorJob, :ensure_running, nil) do
+      Accounts::Pairing::MAX_OPEN_PER_USER.times { Accounts::Pairing.start(@user) }
+      api_post "/api/v1/pairings"
+    end
+    assert_response :too_many_requests
+    assert_equal "rate_limited", json["code"]
+  end
+
   def test_devices_and_mcp_tokens
     api_post "/api/v1/mcp_tokens", params: { name: "Agent", expires_in_days: 30 }
     assert_response :created

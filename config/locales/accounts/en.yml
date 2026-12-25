@@ -260,6 +260,7 @@ en:
   js:
     account_pairing:
       server_error: Pairing failed (server error %{status}). Reload and try again.
+      signed_out: You are signed out; sign in again and reopen this page.
       qr_expired: QR expired —
       generate_new: click to generate a new one
       additional_auth: "Your signer requires additional authorization. "

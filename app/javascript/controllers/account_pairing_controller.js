@@ -21,8 +21,17 @@ export default class extends Controller {
       try {
         const response = await fetch(this.pollUrlValue, {
           method: "POST",
-          headers: { "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content }
+          headers: { "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content },
+          // Following the redirect would load the login page and replace the
+          // login code this browser may be showing in another tab.
+          redirect: "manual"
         })
+
+        if (this.signedOut(response)) {
+          this.stopPolling()
+          this.onError(t("js.account_pairing.signed_out"))
+          return
+        }
 
         // A server error renders HTML, so JSON.parse throws and the catch below
         // only logs it — leaving the QR spinning forever with the real reason
@@ -52,6 +61,13 @@ export default class extends Controller {
         console.error("Pairing poll error:", error)
       }
     }, 2000)
+  }
+
+  // A redirect to the login page, or 422: the page's CSRF token belongs to a
+  // session that has ended. A successful answer is always JSON.
+  signedOut(response) {
+    return response.type === "opaqueredirect" || [401, 422].includes(response.status) ||
+      (response.ok && !response.headers.get("Content-Type")?.includes("json"))
   }
 
   stopPolling() {

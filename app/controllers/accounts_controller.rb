@@ -68,7 +68,9 @@ class AccountsController < ApplicationController
       Nip46SupervisorJob.ensure_running
       @connect_data = Accounts::Pairing.connect_data(existing_session)
     else
-      @connect_data = Accounts::Pairing.start
+      @connect_data = Accounts::Pairing.start(current_user)
+      return pairing_rate_limited unless @connect_data
+
       session[:account_pairing_session_id] = @connect_data[:session_id]
     end
 
@@ -167,7 +169,9 @@ class AccountsController < ApplicationController
     # prefetching the link) closed the session behind a QR that was still on
     # screen: the signer said yes and its answer was thrown away. Sessions
     # nobody answers expire by themselves after five minutes.
-    @connect_data = Accounts::Pairing.start
+    @connect_data = Accounts::Pairing.start(current_user, @account)
+    return pairing_rate_limited unless @connect_data
+
     @pairing_token = Accounts::Pairing.token_for(current_user, @account, @connect_data[:session_id])
     @qr_code = RQRCode::QRCode.new(@connect_data[:uri])
   end

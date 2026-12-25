@@ -264,6 +264,7 @@ sk:
   js:
     account_pairing:
       server_error: Párovanie zlyhalo (chyba servera %{status}). Obnov stránku a skús to znova.
+      signed_out: Prihlásenie skončilo, prihlás sa znova a otvor túto stránku ešte raz.
       qr_expired: QR kód vypršal.
       generate_new: klikni na vygenerovanie nového
       additional_auth: "Tvoj podpisovač vyžaduje dodatočnú autorizáciu. "

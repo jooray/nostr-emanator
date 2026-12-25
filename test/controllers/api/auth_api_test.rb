@@ -73,6 +73,40 @@ class AuthApiTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  # The first app builds ignore the poll token but log in through the same endpoint.
+  def test_a_build_that_predates_poll_tokens_still_logs_in
+    without_supervisor { post "/api/v1/auth/nostrconnect", as: :json }
+    session_id = json["session_id"]
+    answer(session_id)
+
+    post "/api/v1/auth/poll", params: { session_id: session_id }, headers: { "X-Emanator-Client" => "android/1" }, as: :json
+    assert_equal "authenticated", json["status"]
+  end
+
+  def test_only_a_session_started_for_an_app_login_logs_in
+    user = create_api_user
+    account = user.accounts.create!(pubkey_hex: SecureRandom.hex(32), display_name: "A")
+    sessions = without_supervisor do
+      [ Accounts::Pairing.start(user), Accounts::Pairing.start(user, account), Nostr::AuthService.new.generate_connect_uri ]
+    end
+
+    assert_no_difference -> { ApiToken.count } do
+      sessions.each do |data|
+        answer(data[:session_id])
+        [ {}, { poll_token: "0" * 64 } ].each do |extra|
+          post "/api/v1/auth/poll", params: { session_id: data[:session_id], **extra }, headers: { "X-Emanator-Client" => "android/1" }, as: :json
+          assert_response :not_found
+        end
+        assert_nil NostrAuthSession.find_by!(session_id: data[:session_id]).consumed_at
+      end
+    end
+  end
+
+  def answer(session_id)
+    NostrAuthSession.find_by!(session_id: session_id)
+                    .update!(authenticated_pubkey: SecureRandom.hex(32), authenticated_user_pubkey: SecureRandom.hex(32))
+  end
+
   def test_a_signer_on_the_phone_signs_the_challenge_for_a_token
     pubkey, privkey = keypair
     post "/api/v1/auth/challenge", as: :json
