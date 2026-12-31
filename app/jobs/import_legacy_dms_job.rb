@@ -12,6 +12,7 @@
 # nowhere else.
 class ImportLegacyDmsJob < ApplicationJob
   queue_as :messaging
+  unique_enqueue key: -> { arguments.first }, ttl: 1.hour, release: :after_perform
 
   discard_on ActiveRecord::RecordNotFound
 

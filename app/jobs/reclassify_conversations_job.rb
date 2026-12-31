@@ -8,6 +8,7 @@
 # answered from the contact-list cache.
 class ReclassifyConversationsJob < ApplicationJob
   queue_as :messaging
+  unique_enqueue key: -> { arguments.first }, ttl: 1.hour, release: :before_perform
 
   discard_on ActiveRecord::RecordNotFound
 

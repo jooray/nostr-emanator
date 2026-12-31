@@ -8,6 +8,7 @@
 # "checking" state and enqueues this.
 class RefreshDmRelayListJob < ApplicationJob
   queue_as :messaging
+  unique_enqueue key: -> { arguments.first }, ttl: 15.minutes, release: :before_perform
 
   def perform(pubkey_hex)
     # Short in-flight guard: several open threads with the same peer would

@@ -13,6 +13,7 @@
 # (greenart7c3/Amber#169 is a crash report from exactly this shape of load).
 class DecryptGiftWrapsJob < ApplicationJob
   queue_as :messaging
+  unique_enqueue key: -> { arguments.first }, ttl: 1.hour, release: :before_perform
 
   discard_on ActiveRecord::RecordNotFound
 

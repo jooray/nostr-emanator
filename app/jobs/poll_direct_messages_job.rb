@@ -9,6 +9,7 @@
 # lock lost), in the same spirit as ensure_nip46_supervisor.
 class PollDirectMessagesJob < ApplicationJob
   queue_as :messaging
+  unique_enqueue key: -> { arguments.first || "all" }, ttl: 1.hour, release: :after_perform
 
   # A quiet cap so one account with a huge backlog cannot monopolise a run.
   PAGE_LIMIT = 200

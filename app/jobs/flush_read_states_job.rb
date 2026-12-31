@@ -7,6 +7,7 @@
 # viable rather than a stream of signer prompts.
 class FlushReadStatesJob < ApplicationJob
   queue_as :messaging
+  unique_enqueue ttl: 15.minutes, release: :before_perform
 
   def perform
     ReadStateSlot.due_for_publish.includes(:account).find_each do |slot|

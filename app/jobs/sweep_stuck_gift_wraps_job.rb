@@ -7,6 +7,7 @@
 # message never appears, with nothing in the UI explaining why.
 class SweepStuckGiftWrapsJob < ApplicationJob
   queue_as :messaging
+  unique_enqueue ttl: 1.hour, release: :after_perform
 
   def perform
     swept = 0
