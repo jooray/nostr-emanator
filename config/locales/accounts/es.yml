@@ -148,6 +148,8 @@ es:
         other: "%{count} reposts"
       no_scheduled_html: No hay publicaciones programadas. %{link}.
       create_one: Crea una
+      drafts: Borradores
+      drafts_help: Borradores sin programar guardados para esta cuenta
       recent_events: Eventos recientes
       recent_events_help: Últimas notas obtenidas de los relays
       recent_interactions: Interacciones recientes

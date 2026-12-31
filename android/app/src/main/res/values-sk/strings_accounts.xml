@@ -33,6 +33,8 @@
     <string name="acc_scheduled">Naplánované príspevky</string>
     <string name="acc_no_scheduled">Žiadne naplánované príspevky.</string>
     <string name="acc_create_one">Vytvoriť</string>
+    <string name="acc_drafts">Koncepty</string>
+    <string name="acc_drafts_help">Nenaplánované koncepty uložené pre tento účet</string>
     <string name="acc_recent_events">Nedávne udalosti</string>
     <string name="acc_recent_events_help">Najnovšie poznámky načítané z relayov</string>
     <string name="acc_recent_events_empty">Na relayoch sa nenašli žiadne nedávne udalosti.</string>

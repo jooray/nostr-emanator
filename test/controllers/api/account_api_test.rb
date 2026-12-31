@@ -21,6 +21,20 @@ class AccountApiTest < ActionDispatch::IntegrationTest
     assert account["has_signer"]
   end
 
+  def test_account_show_includes_drafts_for_that_account_only
+    older = @account.posts.create!(content: "older draft", status: :draft, updated_at: 2.hours.ago)
+    newer = @account.posts.create!(content: "newer draft", status: :draft, updated_at: 1.hour.ago)
+    scheduled = @account.posts.create!(content: "scheduled note", status: :scheduled, scheduled_at: 1.day.from_now)
+    other = create_signed_account(@user)
+    other.posts.create!(content: "other account draft", status: :draft)
+
+    api_get "/api/v1/accounts/#{@account.id}"
+
+    assert_response :success
+    assert_equal [ scheduled.id ], json["upcoming"].map { |p| p["id"] }
+    assert_equal [ newer.id, older.id ], json["drafts"].map { |p| p["id"] }
+  end
+
   def test_update_personality_and_blossom_server
     api_patch "/api/v1/accounts/#{@account.id}", params: { account: { personality: "Dry wit" } }
     assert_response :success

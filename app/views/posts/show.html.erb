@@ -135,9 +135,17 @@
   <% end %>
 
   <!-- Signing Progress -->
-  <% if @post.awaiting_signature? || (@post.failed? && @post.signed_event.blank? && @post.unsigned_event.present?) %>
-    <%= turbo_stream_from "post_signing_#{@post.id}" %>
+  <%# Subscribe unconditionally: the main post often finishes signing before the
+      redirect renders this page while its reposts are still awaiting_signature.
+      SignPostJob broadcasts repost updates to this stream, so gating the
+      subscription on @post.awaiting_signature? dropped every repost update. %>
+  <%= turbo_stream_from "post_signing_#{@post.id}" %>
+  <% if @post.awaiting_signature? || @reposts.any?(&:awaiting_signature?) ||
+        (@post.failed? && @post.signed_event.blank? && @post.unsigned_event.present?) ||
+        (@post.scheduled? && @post.signed_event.present?) %>
     <%= render "posts/signing_progress", post: @post %>
+  <% else %>
+    <div id="signing-progress"></div>
   <% end %>
 
   <!-- Publish Progress -->
@@ -147,9 +155,6 @@
       #publish-progress by id — it has to already exist client-side (and this
       page has to be subscribed to the stream) for that update to land. %>
   <%= turbo_stream_from "post_publishing_#{@post.id}" %>
-  <% if @post.scheduled? && @post.signed_event.present? %>
-    <%= render "posts/signing_progress", post: @post %>
-  <% end %>
   <%= render "posts/publish_progress", post: @post %>
 
   <!-- Reposts -->

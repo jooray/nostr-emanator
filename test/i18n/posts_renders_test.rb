@@ -168,6 +168,35 @@ class PostsRendersTest < ActionDispatch::IntegrationTest
     assert_match(/Your signer did not return a signature/, html)
   end
 
+  def test_signing_stream_and_poll_stay_active_while_reposts_await_signature
+    reposter = @user.accounts.create!(
+      pubkey_hex: SecureRandom.hex(32), display_name: "Reposter",
+      signer_pubkey: SecureRandom.hex(32), app_privkey: SecureRandom.hex(32), app_pubkey: SecureRandom.hex(32)
+    )
+    post = make_post(:scheduled, signed_event: event, event_id: event["id"])
+    repost = post.reposts.create!(
+      account: reposter, delay_minutes: 15, scheduled_at: 2.hours.from_now,
+      unsigned_event: event, status: :awaiting_signature
+    )
+
+    get post_path(post)
+    assert_response :success
+    assert_select "turbo-cable-stream-source", count: 2
+    assert_select "[data-controller~='signing-poll'][data-signing-poll-url-value='#{signing_status_post_path(post)}']"
+
+    state = "scheduled,#{repost.id}:awaiting_signature"
+    get signing_status_post_path(post, state: state), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    assert_response :no_content
+
+    repost.update!(status: :scheduled, signed_event: event, event_id: event["id"])
+    get signing_status_post_path(post, state: state), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+    assert_response :success
+    assert_match 'target="signing-progress"', response.body
+    assert_match 'target="reposts-list"', response.body
+    assert_match 'target="post-status-badge"', response.body
+    assert_no_match "signing-poll", response.body
+  end
+
   def test_flash_and_schedule_errors
     draft = make_post(:draft, scheduled_at: nil)
     post sign_post_path(draft), params: { scheduled_at: "" }

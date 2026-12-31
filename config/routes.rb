@@ -99,6 +99,7 @@ Rails.application.routes.draw do
   resources :posts, only: [ :index ] do
     member do
       get :schedule
+      get :signing_status
       post :sign
       post :retry_sign
       post :retry_publish

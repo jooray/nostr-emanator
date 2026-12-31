@@ -135,6 +135,11 @@ fun AccountScreen(nav: NavHostController, id: Long) {
                     items(detail.upcoming, key = { "up-${it.id}" }) { post -> PostRow(post, onOpen = { nav.navigate(Routes.post(it.targetPostId)) }) }
                 }
 
+                if (detail.drafts.isNotEmpty()) {
+                    item { SectionTitle(stringResource(R.string.acc_drafts), stringResource(R.string.acc_drafts_help)) }
+                    items(detail.drafts, key = { "draft-${it.id}" }) { post -> PostRow(post, onOpen = { nav.navigate(Routes.post(it.targetPostId)) }) }
+                }
+
                 recentEvents(eventsState, onBoost = { boosting = it }, onQuote = { quoting = it })
                 recentInteractions(heardState)
 

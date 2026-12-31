@@ -12,9 +12,11 @@ module Api
 
       def show
         upcoming = @account.posts.upcoming.includes(:account, :reposts)
+        drafts = @account.posts.draft.includes(:account, :reposts).order(updated_at: :desc)
         render json: {
           account: serializer.account(@account, counts: counts_for([ @account ])[@account.id]),
-          upcoming: upcoming.map { |p| serializer.post(p) }
+          upcoming: upcoming.map { |p| serializer.post(p) },
+          drafts: drafts.map { |p| serializer.post(p) }
         }
       end
 

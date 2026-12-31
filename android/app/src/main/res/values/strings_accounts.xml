@@ -28,6 +28,8 @@
     <string name="acc_scheduled">Scheduled posts</string>
     <string name="acc_no_scheduled">No scheduled posts.</string>
     <string name="acc_create_one">Create one</string>
+    <string name="acc_drafts">Drafts</string>
+    <string name="acc_drafts_help">Unscheduled drafts saved for this account</string>
     <string name="acc_recent_events">Recent events</string>
     <string name="acc_recent_events_help">Latest notes fetched from relays</string>
     <string name="acc_recent_events_empty">No recent events found on relays.</string>

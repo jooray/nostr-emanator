@@ -63,6 +63,18 @@ class AccountsRendersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "No scheduled posts.", response.body
     assert_match "Create one", response.body
+    assert_no_match "Unscheduled drafts saved for this account", response.body
+
+    draft = account.posts.create!(content: "Draft note for this account", status: :draft)
+    other_account = paired_account(display_name: "Other")
+    other_account.posts.create!(content: "Draft note for another account", status: :draft)
+
+    get account_path(account)
+    assert_response :success
+    assert_match "Drafts", response.body
+    assert_match "Draft note for this account", response.body
+    assert_select "a[href=?]", post_path(draft)
+    assert_no_match "Draft note for another account", response.body
 
     get settings_account_path(account)
     assert_response :success

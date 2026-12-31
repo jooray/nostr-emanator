@@ -2,7 +2,7 @@
 
 class PostsController < ApplicationController
   include ActionView::Helpers::TextHelper
-  before_action :set_post, only: [ :show, :edit, :update, :destroy, :schedule, :sign, :retry_sign, :retry_publish, :rebroadcast, :boost, :cancel, :reschedule ]
+  before_action :set_post, only: [ :show, :signing_status, :edit, :update, :destroy, :schedule, :sign, :retry_sign, :retry_publish, :rebroadcast, :boost, :cancel, :reschedule ]
   before_action :set_account, only: [ :new, :create ]
 
   # How far ahead the schedule screen's "Soon" button sets the publish time:
@@ -52,6 +52,26 @@ class PostsController < ApplicationController
         }
       end
     end
+  end
+
+  # Fallback poll for the signing view: ActionCable broadcasts that fire
+  # between the redirect render and WebSocket subscription (or while the tab
+  # is backgrounded on a phone to approve in Amber) are not replayed.
+  def signing_status
+    response.headers["Cache-Control"] = "no-store"
+    reposts = @post.reposts.includes(:account).order(:id).to_a
+    current_state = ([ @post.status ] + reposts.map { |r| "#{r.id}:#{r.status}" }).join(",")
+    return head :no_content if params[:state].present? && params[:state] == current_state
+
+    badge_html = view_context.tag.div(id: "post-status-badge") do
+      view_context.status_slug(@post) || view_context.tag.span(t("posts.show.pulled", tally: @post.delivery_tally), class: "slug")
+    end
+
+    render turbo_stream: [
+      turbo_stream.replace("signing-progress", partial: "posts/signing_progress", locals: { post: @post }),
+      turbo_stream.replace("reposts-list", partial: "posts/reposts_list", locals: { post: @post }),
+      turbo_stream.replace("post-status-badge", html: badge_html)
+    ]
   end
 
   def new

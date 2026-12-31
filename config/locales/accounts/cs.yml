@@ -152,6 +152,8 @@ cs:
         other: "%{count} repostů"
       no_scheduled_html: "Žádné naplánované příspěvky. %{link}."
       create_one: Vytvořit jeden
+      drafts: Koncepty
+      drafts_help: Nenaplánované koncepty uložené pro tento účet
       recent_events: Nedávné události
       recent_events_help: Nejnovější příspěvky stažené z relayů
       recent_interactions: Nedávné interakce

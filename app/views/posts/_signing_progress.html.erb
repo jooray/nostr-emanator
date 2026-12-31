@@ -15,22 +15,12 @@
     elapsed time against a stated expectation, and four distinct failure causes
     instead of one sentence covering all of them. %>
 <div id="signing-progress">
-  <% reposts = post.reposts.includes(:account).to_a %>
+  <% reposts = post.reposts.includes(:account).order(:id).to_a %>
   <% signed_count = (post.signed_event.present? ? 1 : 0) + reposts.count { |r| r.signed_event.present? } %>
   <% total_events = reposts.size + 1 %>
+  <% pending_signing = post.awaiting_signature? || reposts.any?(&:awaiting_signature?) %>
 
-  <% if post.scheduled? || post.published? %>
-    <div class="border rule px-4 py-3.5">
-      <div class="flex items-center gap-2.5">
-        <%= lamp(:on) %>
-        <p class="eng"><%= t(".locked_html", count: total_events) %></p>
-      </div>
-      <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
-        <%= t(".signed_and_held") %>
-      </p>
-    </div>
-
-  <% elsif local_assigns[:failed] || (post.failed? && post.signed_event.blank? && post.unsigned_event.present?) %>
+  <% if local_assigns[:failed] || (post.failed? && post.signed_event.blank? && post.unsigned_event.present?) %>
     <div class="alarm is-stacked" role="alert">
       <div class="flex items-center gap-2.5">
         <%= lamp(:alarm) %>
@@ -62,9 +52,13 @@
       </div>
     </div>
 
-  <% elsif post.awaiting_signature? %>
+  <% elsif pending_signing %>
+    <% signing_state = ([ post.status ] + reposts.map { |r| "#{r.id}:#{r.status}" }).join(",") %>
     <div class="border border-amber-500 bg-amber-500/6 px-4 py-3.5"
-         data-controller="elapsed" data-elapsed-start-value="<%= post.updated_at.iso8601 %>"
+         data-controller="elapsed signing-poll"
+         data-elapsed-start-value="<%= post.updated_at.iso8601 %>"
+         data-signing-poll-url-value="<%= signing_status_post_path(post) %>"
+         data-signing-poll-state-value="<%= signing_state %>"
          role="status" aria-live="polite">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
@@ -102,13 +96,32 @@
         </li>
         <% reposts.each_with_index do |repost, i| %>
           <li class="flex items-center gap-3 border-b border-amber-500/20 py-2">
-            <%= lamp(repost.signed_event.present? ? :on : :off) %>
+            <%= lamp(repost.signed_event.present? ? :on : (repost.awaiting_signature? ? :wait : :off)) %>
             <span class="eng w-14"><%= t(".position", position: i + 2, count: total_events) %></span>
             <%= identity(repost.account) %>
-            <span class="ml-auto eng"><%= repost.signed_event.present? ? t(".locked") : t(".queued") %></span>
+            <span class="ml-auto eng">
+              <% if repost.signed_event.present? %>
+                <%= t(".locked") %>
+              <% elsif repost.failed? %>
+                <%= status_label(repost.status) %>
+              <% else %>
+                <%= t(".queued") %>
+              <% end %>
+            </span>
           </li>
         <% end %>
       </ul>
+    </div>
+
+  <% elsif post.scheduled? || post.published? %>
+    <div class="border rule px-4 py-3.5">
+      <div class="flex items-center gap-2.5">
+        <%= lamp(:on) %>
+        <p class="eng"><%= t(".locked_html", count: total_events) %></p>
+      </div>
+      <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+        <%= t(".signed_and_held") %>
+      </p>
     </div>
   <% end %>
 </div>

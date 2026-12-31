@@ -193,7 +193,11 @@ data class Account(
 data class AccountsResponse(val accounts: List<Account>)
 
 @Serializable
-data class AccountDetail(val account: Account, val upcoming: List<PostItem> = emptyList())
+data class AccountDetail(
+    val account: Account,
+    val upcoming: List<PostItem> = emptyList(),
+    val drafts: List<PostItem> = emptyList(),
+)
 
 @Serializable
 data class AccountResponse(val account: Account, val message: String? = null)

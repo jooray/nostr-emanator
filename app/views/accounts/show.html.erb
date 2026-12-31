@@ -73,6 +73,43 @@
     <% end %>
   </div>
 
+  <!-- Drafts -->
+  <% if @drafts.any? %>
+    <div class="border rule overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-200 dark:border-[color:var(--color-rule-dark)] flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white"><%= t(".drafts") %></h3>
+          <p class="mt-1 text-xs text-gray-500 dark:text-gray-400"><%= t(".drafts_help") %></p>
+        </div>
+        <%= link_to posts_path(status: "draft", account: @account.id), class: "text-sm font-medium text-amber-600 dark:text-amber-400 hover:text-amber-500 dark:hover:text-amber-300 transition-colors" do %>
+          <%= t(".view_all") %>
+        <% end %>
+      </div>
+      <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+        <% @drafts.each do |post| %>
+          <li>
+            <%= link_to post_path(post), class: "block px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors" do %>
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                      <%= status_label(post.status) %>
+                    </span>
+                  </div>
+                  <p class="text-sm text-gray-900 dark:text-gray-100 line-clamp-2"><%= render_nostr_content(truncate(post.content, length: 200)) %></p>
+                </div>
+                <div class="flex-shrink-0 text-right text-xs text-gray-500 dark:text-gray-400">
+                  <p><%= local_time(post.updated_at, format: "date") %></p>
+                  <p><%= local_time(post.updated_at, format: "time") %></p>
+                </div>
+              </div>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
   <!-- Recent Events (lazy loaded) -->
   <div class="border rule">
     <div class="px-6 py-4 border-b border-gray-200 dark:border-[color:var(--color-rule-dark)]">

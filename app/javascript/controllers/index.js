@@ -84,6 +84,9 @@ application.register("elapsed", ElapsedController)
 import ProfileSettleController from "./profile_settle_controller"
 application.register("profile-settle", ProfileSettleController)
 
+import SigningPollController from "./signing_poll_controller"
+application.register("signing-poll", SigningPollController)
+
 import AndroidAppBannerController from "./android_app_banner_controller"
 application.register("android-app-banner", AndroidAppBannerController)
 

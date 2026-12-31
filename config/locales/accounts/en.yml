@@ -148,6 +148,8 @@ en:
         other: "%{count} reposts"
       no_scheduled_html: No scheduled posts. %{link}.
       create_one: Create one
+      drafts: Drafts
+      drafts_help: Unscheduled drafts saved for this account
       recent_events: Recent Events
       recent_events_help: Latest notes fetched from relays
       recent_interactions: Recent Interactions

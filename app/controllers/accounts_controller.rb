@@ -23,6 +23,7 @@ class AccountsController < ApplicationController
   def show
     # Page renders instantly; events and interactions load via Turbo Frames
     @scheduled_posts = @account.posts.upcoming.includes(:reposts)
+    @drafts = @account.posts.draft.order(updated_at: :desc)
   end
 
   def settings

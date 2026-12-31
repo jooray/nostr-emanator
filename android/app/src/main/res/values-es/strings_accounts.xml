@@ -30,6 +30,8 @@
     <string name="acc_scheduled">Publicaciones programadas</string>
     <string name="acc_no_scheduled">No hay publicaciones programadas.</string>
     <string name="acc_create_one">Crear una</string>
+    <string name="acc_drafts">Borradores</string>
+    <string name="acc_drafts_help">Borradores sin programar guardados para esta cuenta</string>
     <string name="acc_recent_events">Eventos recientes</string>
     <string name="acc_recent_events_help">Últimas notas obtenidas de los relays</string>
     <string name="acc_recent_events_empty">No se encontraron eventos recientes en los relays.</string>
